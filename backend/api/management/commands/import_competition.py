@@ -14,6 +14,8 @@ from api.models import (
     Competition,
     Game,
     Team,
+    UserBonusAnswer,
+    UserGuess,
 )
 
 
@@ -25,6 +27,29 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("directory", help="For example data/worlds_2027")
+        parser.add_argument(
+            "--replace",
+            action="store_true",
+            help="Remove the competition's games and bonus questions first. Refused if anyone has guessed.",
+        )
+
+    def clear(self, competition):
+        if (
+            UserGuess.objects.filter(match__competition=competition).exists()
+            or UserBonusAnswer.objects.filter(question__competition=competition).exists()
+        ):
+            raise CommandError(f"{competition.name} already has guesses or bonus answers, nothing was changed.")
+
+        games = Game.objects.filter(competition=competition)
+        team_ids = {pk for pair in games.values_list("team_home", "team_away") for pk in pair}
+        links = BonusQuestionChoices.objects.filter(question__competition=competition)
+        choice_ids = set(links.values_list("choice", flat=True))
+
+        games.delete()
+        BonusQuestion.objects.filter(competition=competition).delete()
+        # Only teams and choices that no other competition uses
+        Team.objects.filter(pk__in=team_ids, home_matches=None, away_matches=None).delete()
+        BonusChoices.objects.filter(pk__in=choice_ids, bonusquestionchoices=None).delete()
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -45,6 +70,9 @@ class Command(BaseCommand):
             short_name=config["short_name"],
             defaults={"name": config["name"], "start_date": parse(config["start_date"])},
         )
+
+        if options["replace"]:
+            self.clear(competition)
 
         teams = {
             name: Team.objects.update_or_create(name=name, defaults={"country_code": code})[0]
