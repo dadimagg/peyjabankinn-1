@@ -1,150 +1,197 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import api from "../api/client";
+import Chevron from "../components/Chevron";
+import ChoiceGrid from "../components/ChoiceGrid";
+import Flag from "../components/Flag";
 import { useCompetition } from "../context/CompetitionContext";
+import { getTeamsByName } from "../utils/teams";
 
-const AdminBonus = () => {
+/** A text field with a button next to it. onSubmit returns true when saved. */
+function AddForm({ label, button, onSubmit }) {
+  const [value, setValue] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!value.trim() || saving) return;
+    setSaving(true);
+    if (await onSubmit(value.trim())) setValue("");
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex gap-2">
+      <input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={label}
+        aria-label={label}
+        className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-gray-300 bg-white px-3 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+      />
+      <button
+        type="submit"
+        disabled={saving || !value.trim()}
+        className="min-h-12 shrink-0 rounded-lg bg-blue-600 px-4 font-semibold text-white transition hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-600"
+      >
+        {button}
+      </button>
+    </form>
+  );
+}
+
+export default function AdminBonus() {
+  const { t } = useTranslation();
   const { selectedCompetition } = useCompetition();
-  const [questions, setQuestions] = useState([]);
 
-  const [newQuestion, setNewQuestion] = useState("");
-  const [newChoice, setNewChoice] = useState("");
-  const [selectedQuestion, setSelectedQuestion] = useState("");
+  const [questions, setQuestions] = useState(null);
+  const [teams, setTeams] = useState({});
+  const [openId, setOpenId] = useState(null);
+  const [error, setError] = useState(null);
 
-  const load = async () => {
-    if (!selectedCompetition) return;
+  const loadQuestions = async () => {
     const res = await api.get(`bonus-questions/?competition=${selectedCompetition}`);
     setQuestions(res.data);
   };
 
   useEffect(() => {
-    setSelectedQuestion("");
-    load();
+    if (!selectedCompetition) return;
+    let cancelled = false;
+    setQuestions(null);
+    setOpenId(null);
+    setError(null);
+
+    Promise.all([
+      api.get(`bonus-questions/?competition=${selectedCompetition}`),
+      api.get(`matches/?competition=${selectedCompetition}`),
+    ])
+      .then(([questionsRes, matchesRes]) => {
+        if (cancelled) return;
+        setQuestions(questionsRes.data);
+        setTeams(getTeamsByName(matchesRes.data));
+      })
+      .catch((err) => {
+        console.error(err.response?.data || err.message);
+        if (!cancelled) setError(t("adminBonus.errorLoad"));
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCompetition]);
 
-  const createQuestion = async () => {
-    if (!newQuestion.trim()) return;
-    await api.post("bonus-questions/", {
-      question: newQuestion,
-      competition: selectedCompetition,
-    });
-    setNewQuestion("");
-    load();
+  // Runs a change and loads the questions again. Returns true if it worked.
+  const save = async (change) => {
+    setError(null);
+    try {
+      await change();
+      await loadQuestions();
+      return true;
+    } catch (err) {
+      console.error(err.response?.data || err.message);
+      setError(t("tip.errorSave"));
+      return false;
+    }
   };
 
-  const addChoice = async () => {
-    if (!newChoice.trim() || !selectedQuestion) return;
-
-    // Step 1: Create BonusChoices item
-    const choice = await api.post("bonus-choices/", { choice: newChoice });
-
-    // Step 2: Link it to the question
-    await api.post("bonus-question-choices/", {
-      question: selectedQuestion,
-      choice: choice.data.id,
+  const createQuestion = (question) =>
+    save(async () => {
+      const res = await api.post("bonus-questions/", { question, competition: selectedCompetition });
+      setOpenId(res.data.id);
     });
 
-    setNewChoice("");
-    load();
-  };
-
-  const setCorrect = async (questionId, choiceId) => {
-    await api.post(`bonus-questions/${questionId}/set_correct/`, {
-      choice_id: choiceId,
+  const addChoice = (question, text) =>
+    save(async () => {
+      const choice = await api.post("bonus-choices/", { choice: text });
+      await api.post("bonus-question-choices/", { question: question.id, choice: choice.data.id });
     });
-    load();
+
+  const setCorrect = (question, choiceId) => {
+    if (question.correct_answer?.id === choiceId) return;
+    const answer = question.choices.find((c) => c.id === choiceId).choice.choice;
+    if (!window.confirm(t("adminBonus.confirm", { answer, question: question.question }))) return;
+    save(() => api.post(`bonus-questions/${question.id}/set_correct/`, { choice_id: choiceId }));
   };
 
-  return (
-    <div className="max-w-3xl mx-auto p-4 mt-10">
-      <h1 className="text-3xl font-bold mb-6">Admin — Bonus Questions</h1>
+  if (!selectedCompetition)
+    return <div className="text-center mt-10 text-gray-600">{t("matches.selectCompetition")}</div>;
 
-      {/* Create question */}
-      <div className="bg-white p-4 rounded shadow mb-6">
-        <h2 className="text-lg font-semibold mb-2">Create Question</h2>
-        <input
-          value={newQuestion}
-          onChange={(e) => setNewQuestion(e.target.value)}
-          placeholder="Question text..."
-          className="border p-2 w-full rounded"
-        />
-        <button
-          onClick={createQuestion}
-          className="mt-2 bg-green-600 text-white px-4 py-2 rounded"
-        >
-          Add Question
-        </button>
-      </div>
-
-      {/* Add choice */}
-      <div className="bg-white p-4 rounded shadow mb-6">
-        <h2 className="text-lg font-semibold mb-2">Add Choice to Question</h2>
-
-        <select
-          value={selectedQuestion}
-          onChange={(e) => setSelectedQuestion(e.target.value)}
-          className="border p-2 w-full rounded mb-2"
-        >
-          <option value="">Select question...</option>
-          {questions.map((q) => (
-            <option key={q.id} value={q.id}>
-              {q.question}
-            </option>
-          ))}
-        </select>
-
-        <input
-          value={newChoice}
-          onChange={(e) => setNewChoice(e.target.value)}
-          placeholder="Choice text..."
-          className="border p-2 w-full rounded"
-        />
-
-        <button
-          onClick={addChoice}
-          className="mt-2 bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          Add Choice
-        </button>
-      </div>
-
-      {/* List all questions */}
-      {questions.map((q) => (
-        <div
-          key={q.id}
-          className="bg-white p-4 rounded shadow mb-5 border-l-4 border-blue-500"
-        >
-          <h2 className="text-xl font-semibold mb-3">{q.question}</h2>
-
-          {q.choices.length === 0 && (
-            <p className="text-gray-500 italic">No choices yet.</p>
-          )}
-
-          {q.choices.map((choice) => (
-            <div
-              key={choice.id}
-              className="flex justify-between items-center border p-2 rounded mt-2"
-            >
-              <span>{choice.choice.choice}</span>
-
-              <button
-                onClick={() => setCorrect(q.id, choice.id)}
-                className={`px-3 py-1 rounded 
-                  ${
-                    q.correct_answer?.id === choice.id
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-200 hover:bg-gray-300"
-                  }`}
-              >
-                {q.correct_answer?.id === choice.id
-                  ? "Correct Answer"
-                  : "Set Correct"}
-              </button>
-            </div>
-          ))}
-        </div>
-      ))}
+  const alert = error && (
+    <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-700">
+      {error}
     </div>
   );
-};
 
-export default AdminBonus;
+  return (
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-5">
+      <h1 className="text-2xl font-bold">{t("adminBonus.title")}</h1>
+      <p className="mb-4 text-gray-600">{t("adminBonus.help")}</p>
+      {alert}
+      {!questions && !error && <p className="mt-10 text-center text-gray-600">{t("common.loading")}</p>}
+
+      {questions && (
+        <>
+          <div className="space-y-3">
+            {questions.map((q) => {
+              const isOpen = openId === q.id;
+              const answer = q.correct_answer?.choice.choice;
+              return (
+                <section key={q.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenId(isOpen ? null : q.id)}
+                    className="flex w-full items-center gap-3 p-4 text-left"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold leading-snug text-gray-900">{q.question}</span>
+                      <span
+                        className={`mt-1 flex items-center gap-2 ${
+                          answer ? "font-semibold text-green-700" : "text-gray-600"
+                        }`}
+                      >
+                        {answer && <span aria-hidden="true">✓</span>}
+                        {teams[answer] && <Flag team={teams[answer]} size="sm" />}
+                        <span className="min-w-0 break-words">{answer ?? t("adminBonus.noAnswer")}</span>
+                      </span>
+                    </span>
+                    <Chevron open={isOpen} />
+                  </button>
+
+                  {isOpen && (
+                    <div className="space-y-3 border-t bg-gray-50 p-2 sm:p-4">
+                      {q.choices.length === 0 ? (
+                        <p className="p-2 text-gray-600">{t("adminBonus.noChoices")}</p>
+                      ) : (
+                        <ChoiceGrid
+                          question={q}
+                          selected={q.correct_answer?.id}
+                          onSelect={(choiceId) => setCorrect(q, choiceId)}
+                          teams={teams}
+                        />
+                      )}
+                      <AddForm
+                        label={t("adminBonus.newChoice")}
+                        button={t("adminBonus.add")}
+                        onSubmit={(text) => addChoice(q, text)}
+                      />
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+
+          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <h2 className="mb-3 text-lg font-bold">{t("adminBonus.newQuestion")}</h2>
+            <AddForm
+              label={t("adminBonus.questionText")}
+              button={t("adminBonus.add")}
+              onSubmit={createQuestion}
+            />
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

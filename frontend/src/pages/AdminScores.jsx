@@ -1,171 +1,204 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../api/client';
-import { useCompetition } from '../context/CompetitionContext';
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { compareAsc, format, parseISO } from "date-fns";
+import { is, enGB } from "date-fns/locale";
+import api from "../api/client";
+import MatchCard from "../components/MatchCard";
+import { useCompetition } from "../context/CompetitionContext";
+import { getStages, groupLabel } from "../utils/stages";
+
+const FILTERS = ["missing", "upcoming", "done"];
+
+const toDraft = (match) => ({
+  home: match.score_home == null ? "" : String(match.score_home),
+  away: match.score_away == null ? "" : String(match.score_away),
+});
+
+const getFilter = (match) => {
+  if (match.score_home != null && match.score_away != null) return "done";
+  return parseISO(match.match_date) <= new Date() ? "missing" : "upcoming";
+};
 
 export default function AdminScores() {
-  const [matches, setMatches] = useState([]);
-  const [saving, setSaving] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [authorized, setAuthorized] = useState(false);
-  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const { selectedCompetition } = useCompetition();
 
-  // Check if user is staff or superuser
-  useEffect(() => {
-    const checkUser = async () => {
-      try {
-        const res = await api.get('auth/me/');
-        const user = res.data;
-        if (user.is_superuser || user.is_staff) {
-          setAuthorized(true);
-        } else {
-          navigate('/'); // redirect unauthorized users
-        }
-      } catch {
-        navigate('/');
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkUser();
-  }, [navigate]);
+  const [matches, setMatches] = useState(null);
+  const [drafts, setDrafts] = useState({}); // unsaved scores by match id
+  const [status, setStatus] = useState({}); // saving, saved or error by match id
+  const [filter, setFilter] = useState("missing");
+  const [loadError, setLoadError] = useState(false);
+  const timers = useRef([]);
 
-  // Fetch matches once authorized
   useEffect(() => {
-    if (!authorized || !selectedCompetition) return;
+    if (!selectedCompetition) return;
+    let cancelled = false;
+    setMatches(null);
+    setDrafts({});
+    setStatus({});
+    setLoadError(false);
 
-    const fetchMatches = async () => {
-      try {
-        const res = await api.get(`matches/?competition=${selectedCompetition}`);
-        setMatches(res.data);
-      } catch (err) {
+    api
+      .get(`matches/?competition=${selectedCompetition}`)
+      .then((res) => {
+        if (cancelled) return;
+        const sorted = [...res.data].sort((a, b) =>
+          compareAsc(parseISO(a.match_date), parseISO(b.match_date))
+        );
+        setMatches(sorted);
+        // Start on the matches that need a result
+        setFilter(FILTERS.find((f) => sorted.some((m) => getFilter(m) === f)) ?? "missing");
+      })
+      .catch((err) => {
         console.error(err.response?.data || err.message);
-      }
+        if (!cancelled) setLoadError(true);
+      });
+
+    return () => {
+      cancelled = true;
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
     };
+  }, [selectedCompetition]);
 
-    fetchMatches();
-  }, [authorized, selectedCompetition]);
+  const setMatchStatus = (id, value) => setStatus((prev) => ({ ...prev, [id]: value }));
 
-  const handleChange = (matchId, field, value) => {
-    setMatches(prev =>
-      prev.map(m =>
-        m.id === matchId ? { ...m, [field]: value } : m
-      )
-    );
+  const handleChange = (match, side, value) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [match.id]: { ...(prev[match.id] ?? toDraft(match)), [side]: value },
+    }));
+    setMatchStatus(match.id, null);
   };
 
   const saveScore = async (match) => {
-    const matchId = match.id;
-    const payload = {
-      score_home: match.score_home !== '' ? Number(match.score_home) : null,
-      score_away: match.score_away !== '' ? Number(match.score_away) : null,
-    };
+    const draft = drafts[match.id];
+    const toScore = (value) => (value === "" ? null : Number(value));
+    const payload = { score_home: toScore(draft.home), score_away: toScore(draft.away) };
 
-    setSaving(prev => ({ ...prev, [matchId]: true }));
-
+    setMatchStatus(match.id, "saving");
     try {
-      await api.patch(`matches/${matchId}/`, payload);
-      setMatches(prev =>
-        prev.map(m =>
-          m.id === matchId ? { ...m, ...payload } : m
-        )
+      await api.patch(`matches/${match.id}/`, payload);
+      setMatchStatus(match.id, "saved");
+      // Show that it was saved before the match moves to another tab
+      timers.current.push(
+        setTimeout(() => {
+          setMatches((prev) => prev.map((m) => (m.id === match.id ? { ...m, ...payload } : m)));
+          setDrafts(({ [match.id]: _, ...rest }) => rest);
+          setMatchStatus(match.id, null);
+        }, 1200)
       );
     } catch (err) {
       console.error(err.response?.data || err.message);
-    } finally {
-      setSaving(prev => ({ ...prev, [matchId]: false }));
+      setMatchStatus(match.id, "error");
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (!authorized) return null;
+  if (!selectedCompetition)
+    return <div className="text-center mt-10 text-gray-600">{t("matches.selectCompetition")}</div>;
+  if (loadError)
+    return <div role="alert" className="text-center mt-10 text-red-700">{t("tip.errorLoad")}</div>;
+  if (!matches) return <div className="text-center mt-10 text-gray-600">{t("common.loading")}</div>;
+
+  const locale = i18n.language?.startsWith("en") ? enGB : is;
+  const stages = getStages(matches);
+  const visible = matches.filter((m) => getFilter(m) === filter);
+  const days = visible.reduce((acc, match) => {
+    const day = format(parseISO(match.match_date), "yyyy-MM-dd");
+    (acc[day] ??= []).push(match);
+    return acc;
+  }, {});
 
   return (
-    <div className="max-w-5xl mx-auto mt-6">
-      <h1 className="text-xl font-bold mb-4">Set Correct Scores</h1>
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-5">
+      <h1 className="text-2xl font-bold mb-3">{t("adminScores.title")}</h1>
 
-      <div className="grid grid-cols-[150px_150px_40px_50px_50px_40px_150px_80px] gap-2 font-semibold text-sm mb-2">
-        <div>Date</div>
-        <div>Home Team</div>
-        <div></div>
-        <div>Home Score</div>
-        <div>Away Score</div>
-        <div></div>
-        <div>Away Team</div>
-        <div></div>
+      <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-gray-200 p-1">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+            className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight transition ${
+              filter === f ? "bg-white text-blue-600 shadow-sm" : "text-gray-700 hover:bg-gray-100"
+            }`}
+          >
+            {t(`adminScores.${f}`)}
+            <span className="block tabular-nums">{matches.filter((m) => getFilter(m) === f).length}</span>
+          </button>
+        ))}
       </div>
 
-      {matches.map(match => (
-        <div
-          key={match.id}
-          className="grid grid-cols-[150px_150px_40px_50px_50px_40px_150px_80px] items-center gap-2 border-b py-2 text-sm"
-        >
-          {/* Date */}
-          <div>{new Date(match.match_date).toLocaleString()}</div>
+      {visible.length === 0 && (
+        <p className="rounded-xl border bg-white p-8 text-center text-gray-600">{t(`adminScores.${filter}Empty`)}</p>
+      )}
 
-          {/* Home Team */}
-          <div className="font-semibold">{match.team_home.name}</div>
+      {Object.entries(days).map(([day, dayMatches]) => (
+        <section key={day} className="mb-6">
+          <h2 className="sticky top-0 z-10 bg-gray-100 py-2 font-semibold text-gray-700 first-letter:uppercase">
+            {format(parseISO(day), "EEEE d. MMMM", { locale })}
+          </h2>
+          <div className="space-y-3">
+            {dayMatches.map((match) => {
+              const saved = toDraft(match);
+              const draft = drafts[match.id] ?? saved;
+              const state = status[match.id];
+              const isDirty = draft.home !== saved.home || draft.away !== saved.away;
+              // Both scores, or none to clear a wrong result
+              const isValid = (draft.home === "") === (draft.away === "");
+              const isBusy = state === "saving" || state === "saved";
 
-          {/* Home Flag */}
-          <div>
-            <img
-              src={match.team_home.flag_url}
-              alt={match.team_home.name}
-              className="w-6 h-4"
-            />
+              return (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  home={draft.home}
+                  away={draft.away}
+                  onChangeHome={(value) => handleChange(match, "home", value)}
+                  onChangeAway={(value) => handleChange(match, "away", value)}
+                  disabled={isBusy}
+                  inputState={{ saved: "justSaved", error: "error" }[state]}
+                  info={
+                    <>
+                      <span className="font-semibold text-gray-900">{format(parseISO(match.match_date), "HH:mm")}</span>
+                      {match.group && <span> · {groupLabel(t, match, stages[match.id])}</span>}
+                    </>
+                  }
+                  footer={
+                    isDirty && (
+                      <div className="mt-3">
+                        {state === "error" && (
+                          <p role="alert" className="mb-2 text-sm text-red-700">{t("tip.errorSave")}</p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => saveScore(match)}
+                          disabled={isBusy || !isValid}
+                          className={`min-h-12 w-full rounded-lg px-4 font-semibold transition ${
+                            isValid
+                              ? "bg-blue-600 text-white hover:bg-blue-700"
+                              : "bg-gray-200 text-gray-600 cursor-not-allowed"
+                          }`}
+                        >
+                          {state === "saved"
+                            ? t("matches.saved")
+                            : state === "saving"
+                            ? t("matches.saving")
+                            : !isValid
+                            ? t("adminScores.needBoth")
+                            : draft.home === ""
+                            ? t("adminScores.clear")
+                            : t("adminScores.save")}
+                        </button>
+                      </div>
+                    )
+                  }
+                />
+              );
+            })}
           </div>
-
-          {/* Home Score */}
-          <div>
-            <input
-              type="number"
-              value={match.score_home ?? ''}
-              onChange={(e) =>
-                handleChange(match.id, 'score_home', e.target.value)
-              }
-              className="w-full border px-1 rounded text-center no-arrows"
-            />
-          </div>
-
-          {/* Away Score */}
-          <div>
-            <input
-              type="number"
-              value={match.score_away ?? ''}
-              onChange={(e) =>
-                handleChange(match.id, 'score_away', e.target.value)
-              }
-              className="w-full border px-1 rounded text-center no-arrows"
-            />
-          </div>
-
-          {/* Away Flag */}
-          <div>
-            <img
-              src={match.team_away.flag_url}
-              alt={match.team_away.name}
-              className="w-6 h-4"
-            />
-          </div>
-
-          {/* Away Team */}
-          <div className="font-semibold text-right">{match.team_away.name}</div>
-
-          {/* Save button + saving indicator */}
-          <div className="text-right">
-            <button
-              onClick={() => saveScore(match)}
-              disabled={saving[match.id]}
-              className="px-2 py-1 text-sm bg-blue-500 text-white rounded disabled:bg-gray-300"
-            >
-              Save
-            </button>
-            {saving[match.id] && (
-              <span className="ml-2 text-gray-400 text-xs">saving...</span>
-            )}
-          </div>
-        </div>
+        </section>
       ))}
     </div>
   );

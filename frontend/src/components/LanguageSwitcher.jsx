@@ -1,32 +1,39 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const LanguageSwitcher = () => {
+const NAMES = { is: "Íslenska", en: "English" };
+
+/** One button, named after the language it switches to. */
+export default function LanguageSwitcher({ className = "" }) {
   const { i18n } = useTranslation();
 
-  const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
-    localStorage.setItem("language", lng); // persist choice
+  const current = i18n.language?.split("-")[0] || "is";
+  const other = current === "is" ? "en" : "is";
+
+  const changeLanguage = () => {
+    i18n.changeLanguage(other);
+    localStorage.setItem("language", other); // persist choice
   };
 
-  const currentLanguage = i18n.language?.split("-")[0] || "is";
-
   return (
-    <div className="flex space-x-2 items-center">
-      <button
-        onClick={() => changeLanguage("en")}
-        className={`px-2 py-1 rounded ${currentLanguage === "en" ? "bg-gray-700 text-white" : ""}`}
+    <button
+      type="button"
+      lang={other}
+      onClick={changeLanguage}
+      className={`flex items-center gap-2 hover:underline ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        aria-hidden="true"
       >
-        EN
-      </button>
-      <button
-        onClick={() => changeLanguage("is")}
-        className={`px-2 py-1 rounded ${currentLanguage === "is" ? "bg-gray-700 text-white" : ""}`}
-      >
-        IS
-      </button>
-    </div>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+      </svg>
+      {NAMES[other]}
+    </button>
   );
-};
-
-export default LanguageSwitcher;
+}

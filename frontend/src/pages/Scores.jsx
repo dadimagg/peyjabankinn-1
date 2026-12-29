@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/client";
 import { useCompetition } from "../context/CompetitionContext";
@@ -35,6 +36,52 @@ function PaidBadge({ row, onToggle }) {
   );
 }
 
+const playerPath = (username) => `/scores/${encodeURIComponent(username)}`;
+
+const MEDALS = ["bg-yellow-300 text-yellow-950", "bg-gray-300 text-gray-900", "bg-orange-300 text-orange-950"];
+
+function Rank({ index }) {
+  return (
+    <span
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold tabular-nums ${
+        MEDALS[index] ?? "bg-gray-100 text-gray-700"
+      }`}
+    >
+      {index + 1}
+    </span>
+  );
+}
+
+// The podium order is 2nd, 1st, 3rd
+const PODIUM = [
+  { index: 1, block: "h-20 bg-gradient-to-b from-gray-200 to-gray-400 text-gray-900" },
+  { index: 0, block: "h-28 bg-gradient-to-b from-yellow-200 to-yellow-500 text-yellow-950" },
+  { index: 2, block: "h-14 bg-gradient-to-b from-orange-200 to-orange-400 text-orange-950" },
+];
+
+function Podium({ scores }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="mx-auto mb-5 grid max-w-xl grid-cols-3 items-end gap-2 border-b-4 border-gray-300 px-1 pt-2">
+      {PODIUM.map(({ index, block }) => (
+        <li key={index} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+          <Rank index={index} />
+          <Link
+            to={playerPath(scores[index].user)}
+            className="w-full truncate font-semibold text-gray-900 hover:underline"
+          >
+            {scores[index].user}
+          </Link>
+          <span className={`flex w-full flex-col items-center justify-center rounded-t-lg ${block}`}>
+            <span className="text-2xl font-bold leading-none tabular-nums">{scores[index].points}</span>
+            <span className="text-xs">{t("leaderboard.pointsAbbr")}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function Scores() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -45,15 +92,6 @@ export default function Scores() {
   const { selectedCompetition } = useCompetition();
 
   const myRowRef = useRef(null);
-
-  // API key → translation key mapping
-  const keyMap = {
-    match_points: "matchPoints",
-    bonus_points: "bonusPoints",
-    exact: "exact",
-    one_score: "oneScore",
-    correct_bonus: "correctBonus",
-  };
 
   // Load scores
   const loadScores = async () => {
@@ -99,25 +137,27 @@ export default function Scores() {
     return <div className="text-center mt-10 text-gray-600">{t("leaderboard.loading")}</div>;
 
   return (
-    <div className="max-w-5xl mx-auto mt-8 relative">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 pt-5 pb-16 md:pb-5 relative">
       <h1 className="text-2xl font-bold mb-4">🏆 {t("leaderboard.title")}</h1>
 
+      {scores.length >= 3 && scores[0].points > 0 && <Podium scores={scores} />}
+
       {/* Desktop Table */}
-      <div className="hidden md:block overflow-auto max-h-[60vh] border rounded">
-        <table className="w-full border-collapse text-sm">
-          <thead className="bg-gray-100 border-b">
+      <div className="hidden md:block overflow-x-auto border rounded-xl bg-white shadow-sm">
+        <table className="w-full border-collapse">
+          <thead className="bg-blue-600 text-sm text-white">
             <tr>
-              <th rowSpan={2} className="p-2 border-r">#</th>
-              <th rowSpan={2} className="p-2 border-r min-w-[100px]">{t("leaderboard.player")}</th>
-              <th rowSpan={2} className="p-2 border-r text-center">{t("leaderboard.total")}</th>
-              <th colSpan={2} className="p-2 border-r text-center">{t("leaderboard.points")}</th>
-              <th colSpan={3} className="p-2 border-r text-center">{t("leaderboard.stats")}</th>
+              <th rowSpan={2} className="px-2 py-2.5">#</th>
+              <th rowSpan={2} className="p-2 text-left min-w-[100px]">{t("leaderboard.player")}</th>
+              <th rowSpan={2} className="px-2 py-2.5 text-center">{t("leaderboard.total")}</th>
+              <th colSpan={2} className="px-2 py-2.5 text-center">{t("leaderboard.points")}</th>
+              <th colSpan={3} className="px-2 py-2.5 text-center">{t("leaderboard.stats")}</th>
             </tr>
-            <tr className="bg-gray-50">
-              <th className="p-2 border-r text-center">{t("leaderboard.matchPoints")}</th>
-              <th className="p-2 border-r text-center">{t("leaderboard.bonusPoints")}</th>
-              <th className="p-2 border-r text-center">{t("leaderboard.exact")}</th>
-              <th className="p-2 border-r text-center">{t("leaderboard.oneScore")}</th>
+            <tr>
+              <th className="px-2 py-2.5 text-center">{t("leaderboard.matchPoints")}</th>
+              <th className="px-2 py-2.5 text-center">{t("leaderboard.bonusPoints")}</th>
+              <th className="px-2 py-2.5 text-center">{t("leaderboard.exact")}</th>
+              <th className="px-2 py-2.5 text-center">{t("leaderboard.oneScore")}</th>
               <th className="p-2 text-center">{t("leaderboard.correctBonus")}</th>
             </tr>
           </thead>
@@ -125,84 +165,75 @@ export default function Scores() {
             {scores.map((row, i) => (
               <tr
                 key={row.user}
-                className={`border-b ${
+                className={`border-b last:border-b-0 tabular-nums ${
                   row.user === currentUser
-                    ? "bg-blue-100 ring-2 ring-blue-400 font-semibold"
-                    : i < 3
-                    ? "bg-amber-50"
+                    ? "bg-blue-100 font-semibold"
                     : "hover:bg-gray-50"
                 }`}
               >
-                <td className="p-2 border-r font-bold">{i + 1}</td>
-                <td className="p-2 border-r font-medium">{row.user}<PaidBadge row={row} onToggle={togglePaid} /></td>
-                <td className="p-2 border-r text-center font-bold text-blue-700">{row.points}</td>
-                <td className="p-2 border-r text-center">{row.match_points}</td>
-                <td className="p-2 border-r text-center text-purple-600 font-semibold">{row.bonus_points}</td>
-                <td className="p-2 border-r text-center">{row.exact}</td>
-                <td className="p-2 border-r text-center">{row.one_score}</td>
-                <td className="p-2 text-center">{row.correct_bonus}</td>
+                <td className="px-2 py-2 text-center"><Rank index={i} /></td>
+                <td className="px-2 py-2.5 font-medium">
+                  <Link to={playerPath(row.user)} className="text-blue-600 underline-offset-2 hover:underline">
+                    {row.user}
+                  </Link>
+                  <PaidBadge row={row} onToggle={togglePaid} />
+                </td>
+                <td className="px-2 py-2.5 text-center text-xl font-bold text-blue-600">{row.points}</td>
+                <td className="px-2 py-2.5 text-center">{row.match_points}</td>
+                <td className="px-2 py-2.5 text-center">{row.bonus_points}</td>
+                <td className="px-2 py-2.5 text-center">{row.exact}</td>
+                <td className="px-2 py-2.5 text-center">{row.one_score}</td>
+                <td className="px-2 py-2.5 text-center">{row.correct_bonus}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {/* Mobile Cards */}
-      <div className="md:hidden space-y-3">
-        {scores.map((row, i) => (
-          <div
-            key={row.user}
-            ref={row.user === currentUser ? myRowRef : null}
-            className={`border rounded-lg p-3 shadow-sm ${
-              row.user === currentUser
-                ? "bg-blue-100 ring-2 ring-blue-400"
-                : i < 3
-                ? "bg-amber-50"
-                : "bg-white"
-            }`}
-          >
-            {/* Player & Total */}
-            <div className="flex justify-between items-center mb-3">
-              <span className="font-bold text-sm">{i + 1}. {row.user}<PaidBadge row={row} onToggle={togglePaid} /></span>
-              <span className="font-bold text-blue-700 text-sm">{row.points} {t("leaderboard.pointsAbbr")}</span>
-            </div>
-
-            {/* Points */}
-            <div className="mb-3">
-              <div className="font-semibold text-gray-600 text-xs mb-1">{t("leaderboard.points")}</div>
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                {["match_points", "bonus_points"].map((key) => (
-                  <div
-                    key={key}
-                    className={`flex justify-between p-2 rounded ${row.user === currentUser ? "bg-blue-50" : "bg-gray-50"}`}
-                  >
-                    <span>{t(`leaderboard.${keyMap[key]}`)}</span>
-                    <span className={key === "bonus_points" ? "text-purple-600 font-semibold" : ""}>
-                      {row[key]}
+      {/* Mobile list, tap a player for the guesses */}
+      <ul className="md:hidden space-y-2">
+        {scores.map((row, i) => {
+          const isMe = row.user === currentUser;
+          return (
+            <li
+              key={row.user}
+              ref={isMe ? myRowRef : null}
+              className={`rounded-xl border shadow-sm ${
+                isMe ? "border-blue-600 bg-blue-100" : "border-gray-200 bg-white"
+              }`}
+            >
+              <div className="flex items-center pr-3">
+                <Link
+                  to={playerPath(row.user)}
+                  className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
+                >
+                  <Rank index={i} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-gray-900">{row.user}</span>
+                    <span className="block text-sm tabular-nums text-gray-600">
+                      {t("leaderboard.matchShort")} {row.match_points} · {t("leaderboard.bonusShort")} {row.bonus_points}
                     </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div>
-              <div className="font-semibold text-gray-600 text-xs mb-1">{t("leaderboard.stats")}</div>
-              <div className="grid grid-cols-3 gap-2 text-sm">
-                {["exact", "one_score", "correct_bonus"].map((key) => (
-                  <div
-                    key={key}
-                    className={`flex justify-between p-2 rounded ${row.user === currentUser ? "bg-blue-50" : "bg-gray-50"}`}
+                  </span>
+                  <span className="text-right text-2xl font-bold tabular-nums text-blue-600">{row.points}</span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    className="h-4 w-4 shrink-0 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
                   >
-                    <span>{t(`leaderboard.${keyMap[key]}`)}</span>
-                    <span>{row[key]}</span>
-                  </div>
-                ))}
+                    <path d="m7.5 5 5 5-5 5" />
+                  </svg>
+                </Link>
+                <PaidBadge row={row} onToggle={togglePaid} />
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          );
+        })}
+      </ul>
 
       {/* Fixed "Your Position" Card (mobile only, clickable whole card) */}
       {currentUser && myIndex !== -1 && (

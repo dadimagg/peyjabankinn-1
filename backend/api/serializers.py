@@ -101,6 +101,11 @@ class UserGuessSerializer(serializers.ModelSerializer):
         model = UserGuess
         fields = '__all__'
 
+class PlayerGuessSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserGuess
+        fields = ['match', 'guess_home', 'guess_away']
+
 class UserGuessCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserGuess

@@ -1,9 +1,27 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCompetition } from "../context/CompetitionContext";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
+import Logo from "./Logo";
+
+function Arrow({ open }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 7.5 5 5 5-5" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const { t } = useTranslation();
@@ -14,163 +32,213 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const dropdownRef = useRef();
+  const navRef = useRef();
 
   const hideNavbar = location.pathname === "/login" || location.pathname === "/register";
 
+  const closeMenu = () => {
+    setPickerOpen(false);
+    setMobileMenuOpen(false);
+  };
+
   const handleLogout = () => {
+    closeMenu();
     logout();
     setTimeout(() => navigate("/login"), 0);
   };
 
   useEffect(() => {
     const handler = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDropdownOpen(false);
-      }
+      if (navRef.current && !navRef.current.contains(e.target)) closeMenu();
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const currentCompetitionName =
-    competitions.find((c) => c.id === selectedCompetition)?.name || t("select_competition");
+  // Newest first: any other competition is an old one
+  const current = competitions[0];
+  const viewingOld =
+    token && current && selectedCompetition !== current.id
+      ? competitions.find((c) => c.id === selectedCompetition)
+      : null;
+
+  const showPicker = token && competitions.length > 1;
+  const selectedName = (viewingOld ?? current)?.name;
+
+  const chooseCompetition = (id) => {
+    setSelectedCompetition(id);
+    closeMenu();
+  };
+
+  const links = [
+    { to: "/matches", label: t("matches.title") },
+    token && { to: "/scores", label: t("leaderboard.title") },
+    { to: "/bonus", label: t("bonus.title") },
+    token && user?.is_staff && { to: "/adminscores", label: t("admin_scores") },
+    token && user?.is_staff && { to: "/adminbonus", label: t("admin_bonus") },
+  ].filter(Boolean);
+
+  const authLinks = [
+    { to: "/login", label: t("auth.login.title") },
+    { to: "/register", label: t("auth.register.title") },
+  ];
 
   if (hideNavbar) return <div />;
 
   return (
-    <nav className="bg-gray-800 text-white p-4 flex justify-between items-center relative">
-      {/* LEFT SIDE */}
-      <div className="flex items-center space-x-6">
-        <Link to="/" className="flex items-center">
-          <img src="/peyjabanki-bw-logo.png" alt={t("common.brandName")} className="h-10 w-auto cursor-pointer" />
-        </Link>
+    <>
+      <nav ref={navRef} className="bg-blue-600 text-white px-4 py-3 flex justify-between items-center relative">
+        {/* White, red and white stripe, as on the flag */}
+        <div className="absolute inset-x-0 top-full h-2 border-y-2 border-white bg-red-600" aria-hidden="true" />
 
-        <div className="hidden md:flex space-x-4 items-center">
-          <Link to="/matches" className="hover:underline">{t("matches.title")}</Link>
-          {token && <Link to="/scores" className="hover:underline">{t("leaderboard.title")}</Link>}
-          <Link to="/bonus" className="hover:underline">{t("bonus.title")}</Link>
-          {token && user?.is_staff && (
-            <>
-              <Link to="/adminscores" className="hover:underline">{t("admin_scores")}</Link>
-              <Link to="/adminbonus" className="hover:underline">{t("admin_bonus")}</Link>
-            </>
-          )}
+        {/* LEFT SIDE */}
+        <div className="flex items-center space-x-6">
+          <Link to="/" onClick={closeMenu} className="flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Logo className="h-11 w-11" />
+            <span aria-hidden="true">Peyjabankinn</span>
+          </Link>
+
+          <div className="hidden lg:flex space-x-4 items-center">
+            {links.map(({ to, label }) => (
+              <Link key={to} to={to} className="hover:underline">{label}</Link>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* RIGHT SIDE */}
-      <div className="flex items-center space-x-4">
-        <div className="hidden md:flex items-center space-x-4" ref={dropdownRef}>
-          <LanguageSwitcher />
-          {token && competitions.length > 0 && (
+        {/* RIGHT SIDE */}
+        <div className="hidden lg:flex items-center space-x-5">
+          {showPicker && (
             <div className="relative">
               <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="bg-gray-700 text-white px-3 py-1 rounded"
+                type="button"
+                aria-label={`${t("competition.label")}: ${selectedName}`}
+                aria-expanded={pickerOpen}
+                onClick={() => setPickerOpen(!pickerOpen)}
+                className="flex items-center gap-2 rounded-lg bg-blue-800 px-3 py-1.5"
               >
-                {currentCompetitionName}
+                {selectedName}
+                <Arrow open={pickerOpen} />
               </button>
-              {dropdownOpen && (
-                <div className="absolute right-0 mt-1 w-48 bg-white text-black border rounded shadow-lg z-50">
+              {pickerOpen && (
+                <div className="absolute right-0 z-50 mt-1 w-52 overflow-hidden rounded-lg border bg-white text-black shadow-lg">
                   {competitions.map((c) => (
-                    <div
+                    <button
                       key={c.id}
-                      onClick={() => {
-                        setSelectedCompetition(c.id);
-                        setDropdownOpen(false);
-                      }}
-                      className={`px-3 py-2 cursor-pointer hover:bg-gray-200 ${
-                        c.id === selectedCompetition ? "font-semibold" : ""
+                      type="button"
+                      aria-pressed={c.id === selectedCompetition}
+                      onClick={() => chooseCompetition(c.id)}
+                      className={`block w-full px-3 py-2 text-left hover:bg-blue-50 ${
+                        c.id === selectedCompetition ? "font-semibold text-blue-600" : ""
                       }`}
                     >
                       {c.name}
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}
             </div>
           )}
 
+          <LanguageSwitcher />
+
           {token ? (
-            <button onClick={handleLogout} className="hover:underline">{t("logout")}</button>
+            <button type="button" onClick={handleLogout} className="hover:underline">{t("logout")}</button>
           ) : (
-            <>
-              <Link to="/login" className="hover:underline">{t("auth.login.title")}</Link>
-              <Link to="/register" className="hover:underline">{t("auth.register.title")}</Link>
-            </>
+            authLinks.map(({ to, label }) => (
+              <Link key={to} to={to} className="hover:underline">{label}</Link>
+            ))
           )}
         </div>
 
         {/* MOBILE HAMBURGER */}
         <button
-          className="md:hidden bg-gray-700 px-3 py-1 rounded"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          type="button"
+          className="lg:hidden bg-blue-800 w-11 h-11 text-xl rounded-lg"
+          aria-label={t("menu")}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => (mobileMenuOpen ? closeMenu() : setMobileMenuOpen(true))}
         >
-          ☰
+          {mobileMenuOpen ? "✕" : "☰"}
         </button>
-      </div>
 
-      {/* MOBILE MENU */}
-      {mobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-gray-800 text-white p-4 space-y-3 md:hidden z-40">
-          <Link to="/matches" onClick={() => setMobileMenuOpen(false)} className="block">{t("matches.title")}</Link>
-          {token && <Link to="/scores" onClick={() => setMobileMenuOpen(false)} className="block">{t("leaderboard.title")}</Link>}
-          <Link to="/bonus" onClick={() => setMobileMenuOpen(false)} className="block">{t("bonus.title")}</Link>
-          {token && user?.is_staff && (
-            <>
-              <Link to="/adminscores" onClick={() => setMobileMenuOpen(false)} className="block">{t("admin_scores")}</Link>
-              <Link to="/adminbonus" onClick={() => setMobileMenuOpen(false)} className="block">{t("admin_bonus")}</Link>
-            </>
-          )}
-          <LanguageSwitcher />
-          {token && competitions.length > 0 && (
-            <div className="relative">
-              <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="bg-gray-700 text-white px-3 py-1 rounded w-full text-left"
-              >
-                {currentCompetitionName}
-              </button>
-              {dropdownOpen && (
-                <div className="mt-1 w-full bg-white text-black border rounded shadow-lg z-50">
-                  {competitions.map((c) => (
-                    <div
-                      key={c.id}
-                      onClick={() => {
-                        setSelectedCompetition(c.id);
-                        setDropdownOpen(false);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`px-3 py-2 cursor-pointer hover:bg-gray-200 ${
-                        c.id === selectedCompetition ? "font-semibold" : ""
-                      }`}
-                    >
-                      {c.name}
+        {/* MOBILE MENU, below the stripe */}
+        {mobileMenuOpen && (
+          <div className="absolute left-0 top-[calc(100%+0.5rem)] z-40 w-full bg-blue-600 px-4 shadow-lg lg:hidden">
+            <div className="divide-y divide-white/20 border-b border-white/20">
+              {[...links, ...(token ? [] : authLinks)].map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={closeMenu}
+                  className={({ isActive }) => `block py-3 text-lg ${isActive ? "font-bold" : ""}`}
+                >
+                  {label}
+                </NavLink>
+              ))}
+
+              {/* Last, and folded, since few need it */}
+              {showPicker && (
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={pickerOpen}
+                    onClick={() => setPickerOpen(!pickerOpen)}
+                    className="flex w-full items-center justify-between gap-3 py-3 text-left text-lg"
+                  >
+                    <span>{t("competition.label")}</span>
+                    <span className="flex items-center gap-2 text-base text-blue-100">
+                      {selectedName}
+                      <Arrow open={pickerOpen} />
+                    </span>
+                  </button>
+                  {pickerOpen && (
+                    <div className="mb-3 overflow-hidden rounded-lg bg-white">
+                      {competitions.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={c.id === selectedCompetition}
+                          onClick={() => chooseCompetition(c.id)}
+                          className={`flex min-h-12 w-full items-center justify-between px-4 text-left ${
+                            c.id === selectedCompetition ? "font-semibold text-blue-600" : "text-gray-900"
+                          }`}
+                        >
+                          {c.name}
+                          {c.id === selectedCompetition && <span aria-hidden="true">✓</span>}
+                        </button>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
             </div>
-          )}
 
-          {token ? (
-            <button
-              onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
-              className="block w-full text-left hover:underline"
-            >
-              {t("logout")}
-            </button>
-          ) : (
-            <>
-              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">{t("auth.login.title")}</Link>
-              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">{t("auth.register.title")}</Link>
-            </>
-          )}
+            <div className="flex items-center justify-between py-2">
+              <LanguageSwitcher className="min-h-11" />
+              {token && (
+                <button type="button" onClick={handleLogout} className="min-h-11 hover:underline">
+                  {t("logout")}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {viewingOld && (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 bg-blue-100 px-4 py-1 text-blue-900">
+          <span>{t("competition.viewing", { name: viewingOld.name })}</span>
+          <button
+            type="button"
+            onClick={() => setSelectedCompetition(current.id)}
+            className="min-h-11 font-semibold text-blue-600 underline"
+          >
+            {t("competition.back", { name: current.name })}
+          </button>
         </div>
       )}
-    </nav>
+    </>
   );
 }

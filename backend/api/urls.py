@@ -8,6 +8,7 @@ from .views import (
     GameViewSet,
     leaderboard,
     ParticipantViewSet,
+    player_guesses,
     TeamViewSet,
     UserBonusAnswerViewSet,
     UserGuessViewSet,
@@ -27,5 +28,6 @@ router.register(r"participants", ParticipantViewSet, basename="participant")
 urlpatterns = [
     path('', include(router.urls)),
     path("scores/", leaderboard),
+    path("scores/<str:username>/guesses/", player_guesses),
 ]
 

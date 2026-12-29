@@ -1,13 +1,92 @@
 {
-  "matches": "Matches",
-  "leaderboard": "Leaderboard",
-  "bonus": "Bonus",
-  "admin_scores": "Admin Scores",
-  "admin_bonus": "Admin Bonus",
+  "matches": {
+    "group": "Group {{group}}",
+    "result": "Result",
+    "points": "{{points}} pts",
+    "removed": "Guess removed",
+    "saved": "Saved",
+    "title": "Matches",
+    "date": "Date",
+    "home": "Home Team",
+    "homeShort": "Home",
+    "away": "Away Team",
+    "awayShort": "Away",
+    "homeGuess": "Home Guess",
+    "homeGuessShort": "HG",
+    "awayGuess": "Away Guess",
+    "awayGuessShort": "AG",
+    "score": "Score",
+    "saving": "Saving…",
+    "placeholderHome": "Home",
+    "placeholderAway": "Away",
+    "selectCompetition": "Select a competition",
+    "errorSave": "Failed to save guess for this match.",
+    "fillRandom": "Randomize empty cells",
+    "confirmFillRandom": "Are you sure you want to randomize?"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "selectCompetition": "Select a competition",
+    "loading": "Loading leaderboard...",
+    "player": "Player",
+    "matchPoints": "Match Pts",
+    "bonusPoints": "Bonus Pts",
+    "total": "Total",
+    "exact": "Both correct",
+    "oneScore": "One correct",
+    "correctBonus": "Correct Bonus",
+    "points": "Points",
+    "stats": "Statistics",
+    "yourPosition": "Your Position",
+    "pointsAbbr": "pts",
+    "paid": "Paid",
+    "notPaid": "Not paid",
+    "markPaid": "Mark as paid",
+    "markNotPaid": "Mark as not paid",
+    "confirmNotPaid": "Mark {{username}} as not paid?",
+    "paidError": "Could not save. Try again.",
+    "matchShort": "Matches",
+    "bonusShort": "Bonus",
+    "you": "You"
+  },
+  "bonus": {
+    "title": "Bonus Questions",
+    "answeredOf": "Answered {{answered}} of {{total}}",
+    "loading": "Loading bonus questions…",
+    "selectCompetition": "Select a competition to answer bonus questions.",
+    "submitError": "Failed to submit answer. Please try again.",
+    "forbidden": "This action is no longer allowed.",
+    "progress": "Answered",
+    "choose": "Choose an answer",
+    "clear": "Clear answer",
+    "removed": "Answer removed",
+    "change": "Change",
+    "close": "Close",
+    "noAnswer": "No answer",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "correctAnswer": "Correct answer: {{answer}}",
+    "locked": "The tournament has started, so the answers are locked."
+  },
+  "admin_scores": "Enter results",
+  "admin_bonus": "Correct answers",
+  "menu": "Menu",
   "logout": "Logout",
   "login": "Login",
   "register": "Register",
-  "select_competition": "Select Competition",
+  "player": {
+    "guessesOf": "{{username}}'s guesses",
+    "guess": "Guess",
+    "score": "Result",
+    "noGuess": "No guess",
+    "none": "No match has started yet. Guesses show here once the matches start.",
+    "error": "Could not load the guesses."
+  },
+  "competition": {
+    "label": "Tournament",
+    "viewing": "You are viewing {{name}}",
+    "back": "Go to {{name}}"
+  },
   "common": {
     "loading": "Loading...",
     "brandName": "Peyjabanki"
@@ -27,6 +106,7 @@
     },
     "register": {
       "title": "Register",
+      "fullName": "Full name",
       "username": "Username",
       "email": "Email",
       "password": "Password",
@@ -60,48 +140,24 @@
       "passwordMismatch": "Passwords do not match."
     }
   },
-  "leaderboard": {
-    "title": "Leaderboard",
-    "selectCompetition": "Select a competition",
-    "loading": "Loading leaderboard...",
-    "player": "Player",
-    "matchPoints": "Match Pts",
-    "bonusPoints": "Bonus Pts",
-    "total": "Total",
-    "exact": "Both correct",
-    "oneScore": "One correct",
-    "correctBonus": "Correct Bonus",
-    "points": "Points",
-    "stats": "Statistics",
-    "yourPosition": "Your Position",
-    "pointsAbbr": "pts",
-    "paid": "Paid",
-    "notPaid": "Not paid",
-    "markPaid": "Mark as paid",
-    "markNotPaid": "Mark as not paid",
-    "confirmNotPaid": "Mark {{username}} as not paid?",
-    "paidError": "Could not save. Try again."
-  },
   "frontpage": {
+    "tip": "Start guessing",
     "welcome": "Welcome!",
     "welcomeUser": "Welcome, {{username}}!",
     "subtitle": "",
     "info": {
-      "title": "How it works",
-      "description": "Peyjabankinn is a friendly prediction game where you earn points for correct match results and bonus questions.",
-      "paymentTitle": "Participation & payment",
-      "paymentDescription": "Participation is organized per competition and has to be completed before 16:30 on Wednesday 13th January. If payment has not been completed by that time, then you'll be removed from the competition. Payment is handled outside the app via bank transfer.",
-      "amount": "Amount",
-      "ssn": "SSN",
       "account": "Account",
-      "reference": "Reference"
+      "ssn": "SSN"
     },
     "rules": {
       "title": "Scoring rules",
-      "bonus": "Bonus question: 6 points for each correct",
-      "exact": "Both numbers correct: 5 points",
-      "resultPlusOne": "Correct result and one number correct: 3 points",
-      "result": "Correct result: 1 point"
+      "example": "Example: the match ends",
+      "youGuess": "You guess",
+      "exact": "Both numbers correct",
+      "resultPlusOne": "Correct result and one number correct",
+      "result": "Correct result but neither number",
+      "wrong": "Wrong result, even if one number is correct",
+      "bonus": "For each correct bonus question"
     },
     "cards": {
       "matches": {
@@ -116,34 +172,88 @@
         "title": "Bonus Questions",
         "description": "Answer special questions for extra points."
       }
+    },
+    "howTo": {
+      "title": "How to play",
+      "guess": {
+        "title": "Guess the final score",
+        "text": "Enter how many goals each team scores in every match."
+      },
+      "change": {
+        "title": "You can change your mind",
+        "text": "A guess can be changed until the match starts. Then it is locked."
+      },
+      "bonus": {
+        "title": "Answer the bonus questions",
+        "text": "They all lock when the tournament starts."
+      },
+      "pay": {
+        "title": "Pay the entry fee",
+        "text": "Payment details and the deadline are above."
+      }
+    },
+    "payment": {
+      "title": "Entry fee",
+      "deadlineLabel": "Pay before",
+      "deadline": "16:30 on Wednesday 13 January",
+      "late": "If the payment has not arrived by then, you will be removed from the competition.",
+      "how": "Transfer to this account",
+      "reference": "Reference (use your username)",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
-  "matches": {
-    "title": "Matches",
-    "date": "Date",
-    "home": "Home Team",
-    "homeShort": "Home",
-    "away": "Away Team",
-    "awayShort": "Away",
-    "homeGuess": "Home Guess",
-    "homeGuessShort": "HG",
-    "awayGuess": "Away Guess",
-    "awayGuessShort": "AG",
-    "score": "Score",
-    "saving": "Saving…",
-    "placeholderHome": "Home",
-    "placeholderAway": "Away",
-    "selectCompetition": "Select a competition",
-    "errorSave": "Failed to save guess for this match.",
-    "fillRandom": "Randomize empty cells",
-    "confirmFillRandom": "Are you sure you want to randomize?"
+  "tip": {
+    "start": "Step by step",
+    "match": "{{stage}} · match {{number}} of {{total}}",
+    "bonus": "Bonus question {{number}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "retry": "Try again",
+    "errorSave": "Could not save.",
+    "errorLoad": "Could not load the matches.",
+    "doneTitle": "All done!",
+    "doneText": "You have a guess for every open match and an answer to every bonus question.",
+    "missingTitle": "You have some left",
+    "missingMatches": "Matches without a guess: {{total}}",
+    "missingBonus": "Unanswered bonus questions: {{total}}",
+    "finish": "Finish the rest",
+    "review": "See all guesses",
+    "closedTitle": "Nothing open",
+    "closedText": "All matches in this competition have started.",
+    "lockedMatch": "The match has started, so it is too late to guess.",
+    "lockedBonus": "The tournament has started, so the bonus questions are locked."
   },
-  "bonus": {
-    "title": "Bonus Questions",
-    "answeredOf": "Answered {{answered}} of {{total}}",
-    "loading": "Loading bonus questions…",
-    "selectCompetition": "Select a competition to answer bonus questions.",
-    "submitError": "Failed to submit answer. Please try again.",
-    "forbidden": "This action is no longer allowed."
+  "stages": {
+    "round": "Round {{round}}",
+    "main": "Main round",
+    "mainGroup": "Main round {{group}}",
+    "knockout": "Finals",
+    "bonus": "Bonus"
+  },
+  "adminScores": {
+    "title": "Enter results",
+    "missing": "Missing",
+    "upcoming": "Upcoming",
+    "done": "Done",
+    "missingEmpty": "No results are missing.",
+    "upcomingEmpty": "No upcoming matches.",
+    "doneEmpty": "No results yet.",
+    "save": "Save result",
+    "clear": "Remove result",
+    "needBoth": "Enter both numbers"
+  },
+  "adminBonus": {
+    "title": "Correct answers",
+    "help": "Open a question and choose the correct answer. The points then update automatically.",
+    "noAnswer": "No correct answer yet",
+    "noChoices": "No choices yet.",
+    "newChoice": "New choice",
+    "newQuestion": "New bonus question",
+    "questionText": "Question",
+    "add": "Add",
+    "confirm": "Mark \"{{answer}}\" as the correct answer to \"{{question}}\"?",
+    "errorLoad": "Could not load the questions."
   }
 }

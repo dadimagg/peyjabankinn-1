@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import api from "../api/client";
 import { useCompetition } from "../context/CompetitionContext";
 import { useTranslation } from "react-i18next";
-import { parseISO, isBefore } from "date-fns";
+import { parseISO } from "date-fns";
+import Chevron from "../components/Chevron";
+import ChoiceGrid from "../components/ChoiceGrid";
+import Flag from "../components/Flag";
+import { getTeamsByName } from "../utils/teams";
 
 export default function BonusQuestions() {
   const { t } = useTranslation();
@@ -10,6 +14,8 @@ export default function BonusQuestions() {
 
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
+  const [teams, setTeams] = useState({});
+  const [openId, setOpenId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [competitionStartDate, setCompetitionStartDate] = useState(null);
@@ -31,9 +37,10 @@ export default function BonusQuestions() {
     setError(null);
 
     try {
-      const [questionsRes, answersRes] = await Promise.all([
+      const [questionsRes, answersRes, matchesRes] = await Promise.all([
         api.get(`bonus-questions/?competition=${selectedCompetition}`),
-        api.get(`bonus-answers/?competition=${selectedCompetition}`)
+        api.get(`bonus-answers/?competition=${selectedCompetition}`),
+        api.get(`matches/?competition=${selectedCompetition}`)
       ]);
 
       const answerMap = {};
@@ -43,6 +50,8 @@ export default function BonusQuestions() {
 
       setQuestions(questionsRes.data);
       setAnswers(answerMap);
+      setTeams(getTeamsByName(matchesRes.data));
+      setOpenId(questionsRes.data.find(q => !answerMap[q.id])?.id ?? null);
     } catch (err) {
       setError(t("bonus.submitError"));
     } finally {
@@ -96,12 +105,23 @@ export default function BonusQuestions() {
         ...prev,
         [questionId]: { answerId: res.data.id, choiceId }
       }));
+      setOpenId(null);
     } catch (err) {
       if (err.response?.status === 403) {
         setError(err.response?.data?.detail || t("bonus.forbidden"));
       } else {
         setError(t("bonus.submitError"));
       }
+    }
+  };
+
+  const clearAnswer = async (questionId) => {
+    setError(null);
+    try {
+      await api.delete(`bonus-answers/${answers[questionId].answerId}/`);
+      setAnswers(({ [questionId]: _, ...rest }) => rest);
+    } catch (err) {
+      setError(t(err.response?.status === 403 ? "bonus.forbidden" : "bonus.submitError"));
     }
   };
 
@@ -119,48 +139,101 @@ export default function BonusQuestions() {
     );
   }
 
-  return (
-    <div className="max-w-6xl mx-auto p-4 mt-6">
-      <h1 className="text-2xl font-bold mb-1">{t("bonus.title")}</h1>
+  const locked = hasCompetitionStarted();
+  const answeredCount = questions.filter(q => answers[q.id]).length;
 
-      <p className="text-sm text-gray-500 mb-3">
-        {t("bonus.answeredOf", { answered: Object.keys(answers).length, total: questions.length })}
-      </p>
+  return (
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-5">
+      <h1 className="text-2xl font-bold mb-3">{t("bonus.title")}</h1>
+
+      <div className="mb-4 rounded-xl bg-blue-600 p-4 text-white">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <span className="font-semibold">{t("bonus.progress")}</span>
+          <span className="text-2xl font-bold tabular-nums">{answeredCount}/{questions.length}</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-blue-800">
+          <div
+            className="h-full rounded-full bg-white transition-all duration-300"
+            style={{ width: `${questions.length ? (answeredCount / questions.length) * 100 : 0}%` }}
+          />
+        </div>
+        {locked && <p className="mt-3 text-sm">{t("bonus.locked")}</p>}
+      </div>
 
       {error && (
-        <div className="mb-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-700">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
-        {questions.map(q => {
-          const answered = !!answers[q.id];
-          return (
-            <div
-              key={q.id}
-              className={`border rounded p-3 bg-white ${
-                answered ? "" : "ring-1 ring-blue-200"
-              }`}
-            >
-              <h2 className="text-xs font-semibold mb-2 leading-snug">{q.question}</h2>
+      <div className="space-y-3">
+        {questions.map((q, i) => {
+          const selected = answers[q.id]?.choiceId;
+          const answer = q.choices.find(c => c.id === selected)?.choice.choice;
+          const correct = q.correct_answer;
+          const isCorrect = correct && correct.id === selected;
+          const isOpen = !locked && openId === q.id;
 
-              <div className="space-y-1">
-                {q.choices.map(choice => {
-                  const isSelected = answers[q.id]?.choiceId === choice.id;
-                  return (
-                    <button
-                      key={choice.id}
-                      onClick={() => submitAnswer(q.id, choice.id)}
-                      className={`w-full text-left px-2 py-1 text-xs rounded transition
-                        ${isSelected ? "bg-blue-600 text-white" : "bg-gray-100 hover:bg-gray-200"}`}
-                    >
-                      {choice.choice.choice}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          return (
+            <section key={q.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <button
+                type="button"
+                disabled={locked}
+                aria-expanded={locked ? undefined : isOpen}
+                onClick={() => setOpenId(isOpen ? null : q.id)}
+                className="flex w-full items-center gap-3 p-4 text-left"
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                    answer ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold leading-snug text-gray-900">{q.question}</span>
+                  <span className={`mt-1 flex items-center gap-2 ${answer ? "text-blue-600 font-semibold" : "text-gray-600"}`}>
+                    {teams[answer] && <Flag team={teams[answer]} size="sm" />}
+                    <span className="min-w-0 break-words">
+                      {answer ?? t(locked ? "bonus.noAnswer" : "bonus.choose")}
+                    </span>
+                  </span>
+                  {correct && !isCorrect && (
+                    <span className="mt-1 block text-sm text-gray-600">
+                      {t("bonus.correctAnswer", { answer: correct.choice.choice })}
+                    </span>
+                  )}
+                </span>
+                {correct ? (
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${
+                      isCorrect ? "bg-green-700 text-white" : "bg-gray-200 text-gray-700"
+                    }`}
+                  >
+                    {isCorrect ? `✓ ${t("matches.points", { points: 6 })}` : t("matches.points", { points: 0 })}
+                  </span>
+                ) : (
+                  !locked && (
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-blue-600">
+                      {isOpen ? t("bonus.close") : answer && t("bonus.change")}
+                      <Chevron open={isOpen} />
+                    </span>
+                  )
+                )}
+              </button>
+
+              {isOpen && (
+                <div className="border-t bg-gray-50 p-2 sm:p-4">
+                  <ChoiceGrid
+                    question={q}
+                    selected={selected}
+                    onSelect={choiceId => submitAnswer(q.id, choiceId)}
+                    onClear={() => clearAnswer(q.id)}
+                    teams={teams}
+                  />
+                </div>
+              )}
+            </section>
           );
         })}
       </div>
