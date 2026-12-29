@@ -5,6 +5,7 @@ import { useCompetition } from "../context/CompetitionContext";
 import { useTranslation } from "react-i18next";
 import { parseISO, format, compareAsc } from "date-fns";
 import { is, enGB } from "date-fns/locale";
+import LiveNow from "../components/LiveNow";
 import LiveScore from "../components/LiveScore";
 import MatchCard from "../components/MatchCard";
 import DiceIcon from "../components/DiceIcon";
@@ -252,6 +253,8 @@ export default function Matches() {
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-4 py-5">
       <h1 className="text-2xl font-bold mb-3">{t("matches.title")}</h1>
+
+      <LiveNow matches={matches} className="mb-4" />
 
       {!allStarted && (
         <div className="flex flex-wrap gap-2 mb-3 text-sm sm:text-base">

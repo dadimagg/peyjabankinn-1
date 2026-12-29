@@ -76,6 +76,10 @@
   "login": "Innskráning",
   "register": "Nýskráning",
   "live": {
+    "now": "Í gangi núna",
+    "started": "Hafinn",
+    "score": "Staðan",
+    "yourGuess": "Þitt tipp",
     "first_half": "Fyrri hálfleikur",
     "half_time": "Hálfleikur",
     "second_half": "Seinni hálfleikur",
