@@ -31,11 +31,11 @@
     "loading": "Hleð stigatöflu...",
     "player": "Leikmaður",
     "matchPoints": "Stig úr leikjum",
-    "bonusPoints": "Bónusstig",
+    "bonusPoints": "Aukastig",
     "total": "Samtals",
     "exact": "Báðar réttar",
     "oneScore": "Önnur rétt",
-    "correctBonus": "Réttur bónus",
+    "correctBonus": "Rétt aukasvör",
     "points": "Stig",
     "stats": "Tölfræði",
     "yourPosition": "Þín staða",
@@ -47,7 +47,7 @@
     "confirmNotPaid": "Merkja {{username}} sem ógreitt?",
     "paidError": "Ekki tókst að vista. Reyndu aftur.",
     "matchShort": "Leikir",
-    "bonusShort": "Bónus",
+    "bonusShort": "Aukastig",
     "you": "Þú"
   },
   "bonus": {
@@ -182,8 +182,8 @@
         "description": "Sjáðu hvernig þú stendur miðað við aðra leikmenn."
       },
       "bonus": {
-        "title": "Bónusspurningar",
-        "description": "Svaraðu sérstökum spurningum fyrir auka stig."
+        "title": "Aukaspurningar",
+        "description": "Svaraðu sérstökum spurningum fyrir aukastig."
       }
     },
     "howTo": {
