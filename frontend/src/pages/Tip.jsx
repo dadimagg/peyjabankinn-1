@@ -17,9 +17,10 @@ const ADVANCE_DELAY = 500;
 const EMPTY = { home: "", away: "" };
 
 const primaryButton =
-  "flex min-h-12 items-center justify-center rounded-lg bg-blue-600 px-6 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60";
+  "flex min-h-12 items-center justify-center rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60";
 const secondaryButton =
-  "flex min-h-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white px-6 font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-40";
+  "flex min-h-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-40";
+const navButton = "whitespace-nowrap px-2 text-sm min-[360px]:text-base";
 
 /** Open matches one at a time, stage by stage, then the bonus questions. */
 export default function Tip() {
@@ -231,6 +232,14 @@ export default function Tip() {
     }
   };
 
+  const clear = () => {
+    if (question) return removeAnswer();
+    setDraft(EMPTY);
+    setStatus("idle");
+    if (guesses[match.id]) removeGuess();
+    homeRef.current?.focus({ preventScroll: true });
+  };
+
   const retry = () => {
     if (match) return complete ? saveMatch(draft) : removeGuess();
     return failedChoice.current === null ? removeAnswer() : saveAnswer(failedChoice.current);
@@ -314,11 +323,11 @@ export default function Tip() {
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             {missing.length > 0 && (
-              <button className={primaryButton} onClick={() => goTo(steps.indexOf(missing[0]), steps, guesses)}>
+              <button className={`${primaryButton} px-6`} onClick={() => goTo(steps.indexOf(missing[0]), steps, guesses)}>
                 {t("tip.finish")}
               </button>
             )}
-            <Link to="/matches" className={secondaryButton}>
+            <Link to="/matches" className={`${secondaryButton} px-6`}>
               {t("tip.review")}
             </Link>
           </div>
@@ -330,27 +339,44 @@ export default function Tip() {
   const section = sections.find((x) => x.stage === step.stage);
   const position = { number: index - section.start + 1, total: section.total };
   const inputState = locked ? "disabled" : { saved: "justSaved", error: "error" }[status] ?? "idle";
+  const canClear = !locked && (isDone(step) || (match && (draft.home !== "" || draft.away !== "")));
+  const next = steps[index + 1];
+  const nextLabel = !next ? "end" : next.match ? "nextMatch" : match ? "toBonus" : "nextQuestion";
+  const prevLabel = (steps[index - 1] ?? step).match ? "prevMatch" : "prevQuestion";
   const canContinue = locked || (status !== "error" && (match ? complete : isDone(step)));
 
   return (
     <form onSubmit={handleSubmit} className={page}>
       {progress(section)}
 
-      <div className="mb-2 flex min-h-6 items-center justify-between text-sm font-semibold text-gray-700">
+      <div className="mb-2 flex min-h-11 items-center justify-between gap-2 text-sm font-semibold text-gray-700">
         <span>
           {match
             ? t("tip.match", { stage: stageLabel(t, step.stage), ...position })
             : t("tip.bonus", position)}
         </span>
-        <span
-          role="status"
-          className={`rounded-full px-2.5 py-0.5 transition-opacity ${
-            status === "removed" ? "bg-gray-200 text-gray-700" : "bg-blue-600 text-white"
-          } ${status === "saved" || status === "removed" ? "opacity-100" : "opacity-0"}`}
-        >
-          {status === "saved" && t("matches.saved")}
-          {status === "removed" && t(match ? "matches.removed" : "bonus.removed")}
+        <span role="status">
+          {(status === "saved" || status === "removed") && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 ${
+                status === "removed" ? "bg-gray-200 text-gray-700" : "bg-blue-600 text-white"
+              }`}
+            >
+              {status === "saved" ? t("matches.saved") : t(match ? "matches.removed" : "bonus.removed")}
+            </span>
+          )}
         </span>
+        {canClear && status !== "saved" && status !== "removed" && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={clear}
+            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-gray-300 bg-white px-3 transition hover:bg-gray-50 disabled:opacity-40"
+          >
+            <span aria-hidden="true">✕</span>
+            {t("tip.clear")}
+          </button>
+        )}
       </div>
 
       <div className={card}>
@@ -392,7 +418,6 @@ export default function Tip() {
               question={question}
               selected={answers[question.id]?.choice}
               onSelect={saveAnswer}
-              onClear={removeAnswer}
               disabled={busy || locked}
               teams={teams}
             />
@@ -421,14 +446,18 @@ export default function Tip() {
       <div className="sticky bottom-0 grid grid-cols-2 gap-3 bg-gray-100 py-4">
         <button
           type="button"
-          className={secondaryButton}
+          className={`${secondaryButton} ${navButton}`}
           disabled={index === 0 || busy}
           onClick={() => goTo(index - 1, steps, guesses)}
         >
-          {t("tip.back")}
+          {t(`tip.${prevLabel}`)}
         </button>
-        <button type="submit" className={canContinue ? primaryButton : secondaryButton} disabled={busy}>
-          {t(canContinue ? "tip.next" : "tip.skip")}
+        <button
+          type="submit"
+          className={`${canContinue ? primaryButton : secondaryButton} ${navButton}`}
+          disabled={busy}
+        >
+          {t(`tip.${nextLabel}`)}
         </button>
       </div>
     </form>
