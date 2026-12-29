@@ -7,6 +7,7 @@ from .views import (
     CompetitionViewSet,
     GameViewSet,
     leaderboard,
+    ParticipantViewSet,
     TeamViewSet,
     UserBonusAnswerViewSet,
     UserGuessViewSet,
@@ -21,6 +22,7 @@ router.register("bonus-questions", BonusQuestionViewSet)
 router.register("bonus-question-choices", BonusQuestionChoicesViewSet)
 router.register("bonus-answers", UserBonusAnswerViewSet, basename="bonus-answers")
 router.register(r"competitions", CompetitionViewSet, basename="competition")
+router.register(r"participants", ParticipantViewSet, basename="participant")
 
 urlpatterns = [
     path('', include(router.urls)),

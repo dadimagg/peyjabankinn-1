@@ -220,6 +220,23 @@ class ParticipantTests(ApiTestCase):
         self.client.post("/api/guesses/", {"match": self.game(self.past, -1).id, "guess_home": 1, "guess_away": 0})
         self.assertFalse(Participant.objects.exists())
 
+    def test_only_staff_can_mark_as_paid_in_the_api(self):
+        row = Participant.objects.create(user=self.user, competition=self.future)
+        url = f"/api/participants/{row.id}/"
+        self.assertEqual(self.client.patch(url, {"paid": True}).status_code, 401)
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.patch(url, {"paid": True}).status_code, 403)
+        row.refresh_from_db()
+        self.assertFalse(row.paid)
+
+        self.client.force_authenticate(self.staff)
+        for paid in (True, False):
+            res = self.client.patch(url, {"paid": paid, "user": self.other.id})
+            self.assertEqual((res.status_code, res.data), (200, {"id": row.id, "paid": paid}))
+            row.refresh_from_db()
+            self.assertEqual((row.paid, row.user), (paid, self.user))
+        self.assertEqual(self.client.delete(url).status_code, 405)
+
     def test_admin_can_filter_and_mark_as_paid(self):
         User.objects.create_superuser("boss", "boss@example.com", "pass-1234-word")
         self.client.login(username="boss", password="pass-1234-word")
@@ -298,7 +315,7 @@ class LeaderboardTests(ApiTestCase):
             self.client.force_authenticate(user)
             res = self.client.get("/api/scores/", {"competition": self.past.id})
             self.assertEqual(len(res.data), 3)
-            self.assertFalse(any("paid" in row for row in res.data))
+            self.assertFalse(any("paid" in row or "participant" in row for row in res.data))
 
         self.client.force_authenticate(self.staff)
         res = self.client.get("/api/scores/", {"competition": self.past.id})

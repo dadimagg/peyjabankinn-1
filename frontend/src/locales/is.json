@@ -75,7 +75,11 @@
     "yourPosition": "Þín staða",
     "pointsAbbr": "stig",
     "paid": "Greitt",
-    "notPaid": "Ógreitt"
+    "notPaid": "Ógreitt",
+    "markPaid": "Merkja sem greitt",
+    "markNotPaid": "Merkja sem ógreitt",
+    "confirmNotPaid": "Merkja {{username}} sem ógreitt?",
+    "paidError": "Ekki tókst að vista. Reyndu aftur."
   },
   "frontpage": {
     "welcome": "Velkomin!",

@@ -21,6 +21,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework import (
+    mixins,
     viewsets,
     permissions,
 )
@@ -48,6 +49,7 @@ from api.serializers import (
     BonusQuestionChoicesSerializer,
     CompetitionSerializer,
     GameSerializer,
+    ParticipantSerializer,
     TeamSerializer,
     UserBonusAnswerSerializer,
     UserGuessSerializer,
@@ -126,6 +128,14 @@ class BonusQuestionViewSet(viewsets.ModelViewSet):
 class CompetitionViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Competition.objects.order_by("-start_date")  # newest first, the frontend defaults to it
     serializer_class = CompetitionSerializer
+
+
+class ParticipantViewSet(mixins.UpdateModelMixin, viewsets.GenericViewSet):
+    """Staff mark participants as paid."""
+    queryset = Participant.objects.all()
+    serializer_class = ParticipantSerializer
+    permission_classes = [permissions.IsAdminUser]
+    http_method_names = ["patch", "options"]
 
 
 class UserBonusAnswerViewSet(viewsets.ModelViewSet):
@@ -309,11 +319,15 @@ def leaderboard(request):
 
     # Payment status is only for staff
     if competition_id and request.user.is_staff:
-        paid = dict(
-            Participant.objects.filter(competition_id=competition_id).values_list("user__username", "paid")
-        )
+        participants = {
+            username: (pk, paid)
+            for username, pk, paid in Participant.objects.filter(
+                competition_id=competition_id
+            ).values_list("user__username", "id", "paid")
+        }
         for row in leaderboard_data:
-            row["paid"] = paid.get(row["user"])  # None if not registered, as in older competitions
+            # None if not registered, as in older competitions
+            row["participant"], row["paid"] = participants.get(row["user"], (None, None))
 
     return Response(leaderboard_data)
 

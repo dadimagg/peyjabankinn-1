@@ -6,6 +6,7 @@ from .models import (
     BonusQuestionChoices,
     Competition,
     Game,
+    Participant,
     Team,
     UserBonusAnswer,
     UserGuess,
@@ -45,6 +46,12 @@ class BonusQuestionSerializer(serializers.ModelSerializer):
         if obj.correct_choice:
             return BonusQuestionChoicesSerializer(obj.correct_choice).data
         return None
+
+
+class ParticipantSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Participant
+        fields = ["id", "paid"]
 
 
 class CompetitionSerializer(serializers.ModelSerializer):
