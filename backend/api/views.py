@@ -258,7 +258,7 @@ def leaderboard(request):
             output_field=IntegerField()
         ),
         bonus_points=F("is_correct") * 6
-    ).values("user_id").annotate(
+    ).values("user_id", "user__username").annotate(
         total_bonus_points=Sum("bonus_points"),
         correct_bonus=Sum("is_correct"),
         total_bonus=Count("id")
@@ -271,8 +271,14 @@ def leaderboard(request):
     # --------------------------
     leaderboard_data = []
 
-    for user_id, m in match_by_user.items():
+    # Include users who only guessed matches or only answered bonus questions
+    for user_id in match_by_user.keys() | bonus_by_user.keys():
 
+        m = match_by_user.get(user_id, {
+            "match_points": 0,
+            "exact": 0,
+            "one_score": 0,
+        })
         b = bonus_by_user.get(user_id, {
             "total_bonus_points": 0,
             "correct_bonus": 0,
@@ -281,7 +287,7 @@ def leaderboard(request):
 
         total_points = m["match_points"] + b["total_bonus_points"]
         leaderboard_data.append({
-            "user": m["user__username"],
+            "user": (m if "user__username" in m else b)["user__username"],
             "points": total_points,
             "match_points": m["match_points"],
             "bonus_points": b["total_bonus_points"],
@@ -294,7 +300,7 @@ def leaderboard(request):
     # 5) SORT LEADERBOARD
     # --------------------------
     leaderboard_data.sort(
-        key=lambda x: (-x["points"], -x["exact"])
+        key=lambda x: (-x["points"], -x["exact"], x["user"].lower())
     )
 
     return Response(leaderboard_data)

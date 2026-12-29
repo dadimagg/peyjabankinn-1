@@ -20,6 +20,7 @@
       "submit": "Innskrá",
       "loggingIn": "Skrái inn...",
       "error": "Rangt notendanafn eða lykilorð.",
+      "tooMany": "Of margar tilraunir. Reyndu aftur eftir mínútu.",
       "noAccount": "Ertu ekki með aðgang?",
       "register": "Nýskráning",
       "forgotPassword": "Gleymt lykilorð?"

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -25,6 +26,7 @@ User = get_user_model()
 
 class ApiTestCase(APITestCase):
     def setUp(self):
+        cache.clear()  # login attempts are counted in the cache
         self.now = timezone.now()
         self.user = User.objects.create_user("anna", "anna@example.com", "pass-1234-word")
         self.other = User.objects.create_user("bjorn", "bjorn@example.com", "pass-1234-word")
@@ -93,6 +95,28 @@ class AuthTests(ApiTestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("another-pass-99"))
 
+    def test_weak_passwords_are_rejected(self):
+        for password in ("1", "password", "12345678901"):
+            res = self.client.post("/api/auth/register/", {
+                "username": "weak", "email": "weak@example.com", "password": password,
+            })
+            self.assertEqual(res.status_code, 400, password)
+            self.assertIn("password", res.data)
+        self.assertFalse(User.objects.filter(username="weak").exists())
+
+    def test_login_attempts_are_limited_per_user_and_address(self):
+        def login(username, password, ip="10.0.0.1"):
+            return self.client.post(
+                "/api/auth/login/", {"username": username, "password": password}, HTTP_X_FORWARDED_FOR=ip
+            ).status_code
+
+        self.assertEqual([login("anna", "wrong") for _ in range(10)], [401] * 10)
+        self.assertEqual(login("Anna ", "wrong"), 429)
+        self.assertEqual(login("anna", "pass-1234-word"), 429)
+        # Others on the same network, and the same user elsewhere, are not affected
+        self.assertEqual(login("bjorn", "pass-1234-word"), 200)
+        self.assertEqual(login("anna", "pass-1234-word", ip="10.0.0.2"), 200)
+
 
 class GuessTests(ApiTestCase):
     def setUp(self):
@@ -125,6 +149,46 @@ class GuessTests(ApiTestCase):
             question, choices = self.question(competition)
             res = self.client.post("/api/bonus-answers/", {"question": question.id, "answer": choices[0].id})
             self.assertEqual(res.status_code, status, competition.name)
+
+    def test_guess_cannot_be_moved_to_another_match(self):
+        played = self.game(self.past, days=-1, score_home=30, score_away=25)
+        upcoming = self.game(self.future, days=1)
+        guess = UserGuess.objects.create(user=self.user, match=upcoming, guess_home=30, guess_away=25)
+        for method in (self.client.patch, self.client.put):
+            res = method(f"/api/guesses/{guess.id}/", {"match": played.id, "guess_home": 30, "guess_away": 25})
+            self.assertEqual(res.status_code, 400)
+        res = self.client.patch(f"/api/guesses/{guess.id}/", {"match": upcoming.id, "guess_home": 31})
+        self.assertEqual(res.status_code, 200)
+        guess.refresh_from_db()
+        self.assertEqual((guess.match_id, guess.guess_home), (upcoming.id, 31))
+
+    def test_bonus_answer_cannot_be_moved_to_another_question(self):
+        upcoming, upcoming_choices = self.question(self.future)
+        locked, locked_choices = self.question(self.past)
+        answer = UserBonusAnswer.objects.create(user=self.user, question=upcoming, answer=upcoming_choices[0])
+        url = f"/api/bonus-answers/{answer.id}/"
+        res = self.client.patch(url, {"question": locked.id, "answer": locked_choices[0].id})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(self.client.patch(url, {"answer": locked_choices[0].id}).status_code, 400)
+        self.assertEqual(self.client.patch(url, {"answer": upcoming_choices[1].id}).status_code, 200)
+        answer.refresh_from_db()
+        self.assertEqual((answer.question, answer.answer), (upcoming, upcoming_choices[1]))
+
+    def test_bonus_answer_must_belong_to_the_question(self):
+        question, _ = self.question(self.future)
+        _, other_choices = self.question(self.future)
+        res = self.client.post("/api/bonus-answers/", {"question": question.id, "answer": other_choices[0].id})
+        self.assertEqual(res.status_code, 400)
+
+    def test_staff_can_add_a_bonus_choice(self):
+        question, _ = self.question(self.future)
+        self.client.force_authenticate(self.staff)
+        choice = self.client.post("/api/bonus-choices/", {"choice": "Norway"}).data
+        res = self.client.post("/api/bonus-question-choices/", {"question": question.id, "choice": choice["id"]})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data["choice"], choice)
+        choices = self.client.get(f"/api/bonus-questions/{question.id}/").data["choices"]
+        self.assertEqual([c["choice"]["choice"] for c in choices][-1], "Norway")
 
     def test_only_staff_can_set_scores(self):
         game = self.game(self.past, days=-1)
@@ -171,6 +235,15 @@ class LeaderboardTests(ApiTestCase):
         self.assertEqual(res.data[0]["match_points"], 5)
         self.assertEqual(res.data[0]["bonus_points"], 6)
         self.assertEqual(res.data[0]["points"], 11)
+
+    def test_user_with_only_bonus_answers_is_listed(self):
+        question, choices = self.question(self.past)
+        question.correct_choice = choices[0]
+        question.save()
+        UserBonusAnswer.objects.create(user=self.user, question=question, answer=choices[0])
+        UserGuess.objects.create(user=self.other, match=self.game(self.past, days=-1), guess_home=1, guess_away=0)
+        res = self.client.get("/api/scores/", {"competition": self.past.id})
+        self.assertEqual([(r["user"], r["points"]) for r in res.data], [("anna", 6), ("bjorn", 0)])
 
 
 class CompetitionTests(ApiTestCase):

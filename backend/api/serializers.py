@@ -19,11 +19,15 @@ class BonusChoicesSerializer(serializers.ModelSerializer):
 
 
 class BonusQuestionChoicesSerializer(serializers.ModelSerializer):
-    choice = BonusChoicesSerializer(read_only=True)
-
     class Meta:
         model = BonusQuestionChoices
         fields = ["id", "choice", "question"]
+
+    def to_representation(self, instance):
+        # Written as an id, returned as an object
+        data = super().to_representation(instance)
+        data["choice"] = BonusChoicesSerializer(instance.choice).data
+        return data
 
 
 class BonusQuestionSerializer(serializers.ModelSerializer):
@@ -55,8 +59,18 @@ class UserBonusAnswerSerializer(serializers.ModelSerializer):
         fields = ["id", "user", "question", "answer"]
         read_only_fields = ["user"]
 
-    def get_queryset(self):
-        return UserBonusAnswer.objects.filter(user=self.request.user)
+    def validate_question(self, question):
+        # Otherwise an open answer could be moved to a question that is already locked
+        if self.instance and self.instance.question_id != question.id:
+            raise serializers.ValidationError("The question of an answer cannot be changed.")
+        return question
+
+    def validate(self, attrs):
+        question = attrs.get("question") or self.instance.question
+        answer = attrs.get("answer")
+        if answer and answer.question_id != question.id:
+            raise serializers.ValidationError({"answer": "Invalid choice for this question."})
+        return attrs
 
 
 class TeamSerializer(serializers.ModelSerializer):
@@ -84,4 +98,10 @@ class UserGuessCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserGuess
         fields = ['id', 'match', 'guess_home', 'guess_away']
+
+    def validate_match(self, match):
+        # Otherwise an open guess could be moved to a match that is already played
+        if self.instance and self.instance.match_id != match.id:
+            raise serializers.ValidationError("The match of a guess cannot be changed.")
+        return match
 
