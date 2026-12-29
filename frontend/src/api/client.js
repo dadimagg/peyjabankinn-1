@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://peyjabanki.com/api/",
+  baseURL: "/api/",
   withCredentials: true,
 });
 
@@ -54,7 +54,7 @@ api.interceptors.response.use(
         isRefreshing = true;
 
         // Request new access token
-        const res = await axios.post("http://localhost:8000/api/auth/refresh/", {
+        const res = await axios.post("/api/auth/refresh/", {
           refresh: refreshToken,
         });
 
