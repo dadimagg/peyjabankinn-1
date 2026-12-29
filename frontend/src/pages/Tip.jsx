@@ -168,12 +168,12 @@ export default function Tip() {
     );
   };
 
-  const saveMatch = async (values) => {
+  const saveMatch = async (values, nextIndex = index + 1) => {
     const saved = guesses[match.id];
     const home = String(Number(values.home));
     const away = String(Number(values.away));
     if (saved?.home === home && saved?.away === away) {
-      goTo(index + 1, steps, guesses);
+      goTo(nextIndex, steps, guesses);
       return;
     }
 
@@ -194,7 +194,7 @@ export default function Tip() {
       const newGuesses = { ...guesses, [match.id]: { home, away } };
       setGuesses(newGuesses);
       setStatus("saved");
-      timer.current = setTimeout(() => goTo(index + 1, steps, newGuesses), ADVANCE_DELAY);
+      timer.current = setTimeout(() => goTo(nextIndex, steps, newGuesses), ADVANCE_DELAY);
     } catch (err) {
       console.error(err.response?.data || err.message);
       setStatus(err.response?.status === 403 ? "locked" : "error");
@@ -261,11 +261,16 @@ export default function Tip() {
     else if (values.home !== "") saveMatch(values);
   };
 
+  // Save a typed guess before leaving the match, so it is not lost
+  const leaveTo = (newIndex) => {
+    if (busy) return;
+    if (match && complete && !locked && status !== "error") saveMatch(draft, newIndex);
+    else goTo(newIndex, steps, guesses);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (busy) return;
-    if (match && complete && !locked && status !== "error") saveMatch(draft);
-    else goTo(index + 1, steps, guesses);
+    leaveTo(index + 1);
   };
 
   if (!selectedCompetition)
@@ -286,7 +291,8 @@ export default function Tip() {
     }
     section.total += 1;
     if (isDone(s)) section.done += 1;
-    else if (!isLocked(s)) section.firstMissing ??= i;
+    // A match with a typed guess is saved on the way out, so it is not missing
+    else if (!isLocked(s) && !(i === index && complete)) section.firstMissing ??= i;
   });
   // Old competitions may not have these stages at all
   if (selectedCompetition === competitions[0]?.id) {
@@ -300,7 +306,7 @@ export default function Tip() {
         sections={sections}
         current={current}
         disabled={busy}
-        onSelect={(section) => goTo(section.firstMissing ?? section.start, steps, guesses)}
+        onSelect={(section) => leaveTo(section.firstMissing ?? section.start)}
       />
     );
 
@@ -448,7 +454,7 @@ export default function Tip() {
           type="button"
           className={`${secondaryButton} ${navButton}`}
           disabled={index === 0 || busy}
-          onClick={() => goTo(index - 1, steps, guesses)}
+          onClick={() => leaveTo(index - 1)}
         >
           {t(`tip.${prevLabel}`)}
         </button>

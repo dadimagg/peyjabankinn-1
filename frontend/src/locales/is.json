@@ -91,6 +91,7 @@
   "player": {
     "guessesOf": "Giskin hjá {{username}}",
     "guess": "Gisk",
+    "noGuess": "Ekkert gisk",
     "score": "Úrslit",
     "none": "Enginn leikur er byrjaður. Giskin sjást hér þegar leikirnir hefjast.",
     "error": "Ekki tókst að sækja giskin."
