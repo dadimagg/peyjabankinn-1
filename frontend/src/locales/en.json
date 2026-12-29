@@ -77,7 +77,7 @@
   "live": {
     "now": "Live now",
     "started": "Started",
-    "score": "Score",
+    "noGuess": "You did not tip on this match",
     "yourGuess": "Your tip",
     "first_half": "First half",
     "half_time": "Half time",

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { pointsBadgeClass } from "../utils/points";
 import ChipIcon from "../components/ChipIcon";
-import { LiveNowLoader } from "../components/LiveNow";
 import PaymentInfo from "../components/PaymentInfo";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -21,8 +20,6 @@ export default function Frontpage() {
 
   return (
     <div className="flex flex-col items-center pt-5 md:pt-8 pb-8 px-3 sm:px-4">
-      {user && <LiveNowLoader className="mb-3 w-full max-w-4xl" />}
-
       {/* Welcome */}
       <div className="mt-2 mb-4 flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="min-w-0 break-words text-xl font-bold text-gray-900">

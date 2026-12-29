@@ -78,7 +78,7 @@
   "live": {
     "now": "Í gangi núna",
     "started": "Hafinn",
-    "score": "Staðan",
+    "noGuess": "Þú tippaðir ekki á leikinn",
     "yourGuess": "Þitt tipp",
     "first_half": "Fyrri hálfleikur",
     "half_time": "Hálfleikur",
