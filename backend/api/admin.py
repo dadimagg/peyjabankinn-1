@@ -10,6 +10,7 @@ from api.models import (
     BonusQuestionChoices,
     BonusChoices,
     Competition,
+    Participant,
     UserBonusAnswer,
 )
 
@@ -22,6 +23,29 @@ admin.site.register(BonusQuestionChoices)
 admin.site.register(BonusChoices)
 admin.site.register(Competition)
 admin.site.register(UserBonusAnswer)
+
+@admin.register(Participant)
+class ParticipantAdmin(admin.ModelAdmin):
+    list_display = ('username', 'full_name', 'email', 'competition', 'paid')
+    list_editable = ('paid',)
+    list_filter = ('competition', 'paid')
+    list_select_related = ('user', 'competition')
+    list_per_page = 300  # all on one page, so everyone can be ticked off and saved at once
+    search_fields = ('user__username', 'user__first_name', 'user__last_name', 'user__email')
+    ordering = ('-competition__start_date', 'user__username')
+    autocomplete_fields = ('user',)
+
+    @admin.display(ordering='user__username')
+    def username(self, obj):
+        return obj.user.username
+
+    @admin.display(description='Name', ordering='user__first_name')
+    def full_name(self, obj):
+        return obj.user.get_full_name()
+
+    @admin.display(ordering='user__email')
+    def email(self, obj):
+        return obj.user.email
 
 @admin.register(Game)
 class GameAdmin(ImportExportModelAdmin):

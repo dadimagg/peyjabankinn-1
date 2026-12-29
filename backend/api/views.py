@@ -37,6 +37,7 @@ from api.models import (
     BonusQuestionChoices,
     Competition,
     Game,
+    Participant,
     Team,
     UserBonusAnswer,
     UserGuess,
@@ -95,6 +96,8 @@ class UserGuessViewSet(viewsets.ModelViewSet):
         if timezone.now() > match.match_date:
             raise PermissionDenied("Guesses are locked for this match")
         serializer.save(user=self.request.user)
+        if match.competition:
+            Participant.objects.get_or_create(user=self.request.user, competition=match.competition)
 
 
 class BonusQuestionViewSet(viewsets.ModelViewSet):
@@ -145,6 +148,7 @@ class UserBonusAnswerViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Bonus answers are locked once the competition starts.")
 
         serializer.save(user=self.request.user)
+        Participant.objects.get_or_create(user=self.request.user, competition=competition)
 
     def perform_update(self, serializer):
         serializer.save(user=self.request.user)  # ensure user doesn't change
