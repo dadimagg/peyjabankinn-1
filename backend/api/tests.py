@@ -112,6 +112,41 @@ class AuthTests(ApiTestCase):
             })
             self.assertEqual(res.status_code, 201, res.data)
 
+    def login(self, username, password="pass-1234-word"):
+        res = self.client.post("/api/auth/login/", {"username": username, "password": password})
+        if res.status_code != 200:
+            return res.status_code
+        me = self.client.get("/api/auth/me/", HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+        return me.data["username"]
+
+    def test_login_with_username_or_email_ignoring_case(self):
+        for name in ("anna", "Anna", " anna ", "anna@example.com", "Anna@Example.com"):
+            self.assertEqual(self.login(name), "anna", name)
+            self.assertEqual(self.login(name, "wrong"), 401, name)
+        self.assertEqual(self.login("nobody@example.com"), 401)
+
+    def test_exact_username_comes_first(self):
+        User.objects.create_user("Anna", "other@example.com", "different-pass-1")
+        self.assertEqual(self.login("anna"), "anna")
+        self.assertEqual(self.login("Anna", "different-pass-1"), "Anna")
+        self.assertEqual(self.login("ANNA"), 401)  # matches both
+
+    def test_shared_email_needs_the_username(self):
+        User.objects.create_user("anna2", "anna@example.com", "pass-1234-word")
+        self.assertEqual(self.login("anna@example.com"), 401)
+        self.assertEqual(self.login("anna2"), "anna2")
+
+    def test_someone_elses_email_as_username_gives_no_access(self):
+        User.objects.create_user("anna@example.com", "x@example.com", "different-pass-1")
+        self.assertEqual(self.login("anna@example.com"), "anna")
+        self.assertEqual(self.login("anna@example.com", "different-pass-1"), "anna@example.com")
+
+    def test_inactive_user_and_missing_email_cannot_log_in(self):
+        User.objects.create_user("noemail", password="pass-1234-word")
+        self.assertIn(self.login(" "), (400, 401))
+        User.objects.filter(pk=self.user.pk).update(is_active=False)
+        self.assertEqual(self.login("anna@example.com"), 401)
+
     def test_login_attempts_are_limited_per_user_and_address(self):
         def login(username, password, ip="10.0.0.1"):
             return self.client.post(
