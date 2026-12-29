@@ -24,9 +24,10 @@ const secondaryButton =
 /** Open matches one at a time, stage by stage, then the bonus questions. */
 export default function Tip() {
   const { t, i18n } = useTranslation();
-  const { selectedCompetition } = useCompetition();
+  const { competitions, selectedCompetition } = useCompetition();
 
   const [steps, setSteps] = useState(null);
+  const [laterStages, setLaterStages] = useState([]); // no matches yet, since the teams are not known
   const [teams, setTeams] = useState({});
   const [index, setIndex] = useState(0);
   const [guesses, setGuesses] = useState({}); // by match id: { home, away }
@@ -96,6 +97,8 @@ export default function Tip() {
         });
 
         const stages = getStages(matchesRes.data);
+        const known = new Set(Object.values(stages));
+        setLaterStages(["main", "knockout"].filter((stage) => !known.has(stage)));
         const matchSteps = matchesRes.data
           .filter((m) => parseISO(m.match_date) > now)
           .map((m) => ({ match: m, stage: stages[m.id], locksAt: parseISO(m.match_date) }))
@@ -276,6 +279,12 @@ export default function Tip() {
     if (isDone(s)) section.done += 1;
     else if (!isLocked(s)) section.firstMissing ??= i;
   });
+  // Old competitions may not have these stages at all
+  if (selectedCompetition === competitions[0]?.id) {
+    laterStages.forEach((stage) => sections.push({ stage, total: 0, done: 0 }));
+    sections.sort((a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage));
+  }
+  const waiting = sections.some((s) => s.total === 0);
   const progress = (current) =>
     sections.length > 0 && (
       <TipProgress
@@ -298,7 +307,8 @@ export default function Tip() {
         <div className={`${card} py-8 text-center`}>
           <h1 className="mb-2 text-2xl font-bold">{t(`tip.${kind}Title`)}</h1>
           <div className="mb-6 text-gray-600">
-            {kind !== "missing" && <p>{t(`tip.${kind}Text`)}</p>}
+            {kind !== "missing" && !(kind === "closed" && waiting) && <p>{t(`tip.${kind}Text`)}</p>}
+            {kind !== "missing" && waiting && <p>{t("tip.moreLater")}</p>}
             {missingMatches > 0 && <p>{t("tip.missingMatches", { total: missingMatches })}</p>}
             {missingBonus > 0 && <p>{t("tip.missingBonus", { total: missingBonus })}</p>}
           </div>

@@ -223,6 +223,8 @@
     "review": "Skoða öll tippin",
     "closedTitle": "Ekkert opið",
     "closedText": "Allir leikir í þessari keppni eru byrjaðir.",
+    "teamsUnknown": "Opnast þegar liðin eru komin",
+    "moreLater": "Fleiri leikir bætast við þegar ljóst er hvaða lið keppa.",
     "lockedMatch": "Leikurinn er byrjaður, svo ekki er lengur hægt að tippa á hann.",
     "lockedBonus": "Mótið er byrjað, svo aukaspurningarnar eru læstar."
   },

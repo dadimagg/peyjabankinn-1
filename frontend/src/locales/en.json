@@ -222,6 +222,8 @@
     "review": "See all guesses",
     "closedTitle": "Nothing open",
     "closedText": "All matches in this competition have started.",
+    "teamsUnknown": "Opens when the teams are known",
+    "moreLater": "More matches will be added when the teams are known.",
     "lockedMatch": "The match has started, so it is too late to guess.",
     "lockedBonus": "The tournament has started, so the bonus questions are locked."
   },
