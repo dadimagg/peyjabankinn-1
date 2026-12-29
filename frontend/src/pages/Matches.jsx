@@ -4,9 +4,18 @@ import debounce from "lodash.debounce";
 import { useCompetition } from "../context/CompetitionContext";
 import { useTranslation } from "react-i18next";
 import { parseISO, format, compareAsc } from "date-fns";
+import { is, enGB } from "date-fns/locale";
+import LiveNow from "../components/LiveNow";
+import LiveScore from "../components/LiveScore";
+import MatchCard from "../components/MatchCard";
+import DiceIcon from "../components/DiceIcon";
+import FootprintsIcon from "../components/FootprintsIcon";
+import { getStages, groupLabel } from "../utils/stages";
+import { matchPoints, pointsBadgeClass, pointsCardClass } from "../utils/points";
+import { Link } from "react-router-dom";
 
 export default function Matches() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { selectedCompetition } = useCompetition();
 
   const [matches, setMatches] = useState([]);
@@ -15,44 +24,19 @@ export default function Matches() {
   const [saved, setSaved] = useState({});
   const debouncedRefs = useRef({});
   const guessesByMatchId = useRef({});
+  const saveQueue = useRef({});
   const randomScore = () => Math.floor(Math.random() * (35 - 25 + 1)) + 25;
 
   const isAfterKickoff = (match) => new Date(match.match_date) <= new Date();
   const isMatchFinished = (match) =>
     match.score_home != null && match.score_away != null;
 
-  const getPoints = (match) => {
-    if (!isMatchFinished(match)) return null;
-    if (match.guess_home === "" || match.guess_away === "") return null;
+  const getPoints = (match) => matchPoints(match, match.guess_home, match.guess_away);
 
-    const hs = Number(match.score_home);
-    const as = Number(match.score_away);
-    const gh = Number(match.guess_home);
-    const ga = Number(match.guess_away);
-
-    const exactHome = hs === gh;
-    const exactAway = as === ga;
-    const exactBoth = exactHome && exactAway;
-
-    const actualDiff = hs - as;
-    const guessDiff = gh - ga;
-    const sameResult =
-      (actualDiff > 0 && guessDiff > 0) ||
-      (actualDiff < 0 && guessDiff < 0) ||
-      (actualDiff === 0 && guessDiff === 0);
-
-    if (exactBoth) return 5;
-    if (sameResult && (exactHome || exactAway)) return 3;
-    if (sameResult) return 1;
-
-    return 0;
-  };
-
-  const pointsHighlightClass = (points) => {
-    if (points === 5) return "bg-red-100";
-    if (points === 3) return "bg-yellow-100";
-    if (points === 1) return "bg-green-100";
-    return "";
+  const getInputState = (match) => {
+    if (errors[match.id]) return "error";
+    if (saved[match.id] === "saved") return "justSaved";
+    return isAfterKickoff(match) ? "disabled" : "idle";
   };
 
   const fetchMatchesAndGuesses = async (competitionId) => {
@@ -98,15 +82,17 @@ export default function Matches() {
         const res = await api.get(
           `matches/?competition=${selectedCompetition}`
         );
+        // Keep what the user has typed, update scores and times and add new matches
         setMatches((prev) =>
-          prev
-            .map((match) => {
-              const updated = res.data.find((m) => m.id === match.id);
-              if (!updated) return match;
+          res.data
+            .map((updated) => {
+              const match = prev.find((m) => m.id === updated.id);
               return {
+                user_guess: null,
+                guess_home: "",
+                guess_away: "",
                 ...match,
-                home_score: updated.home_score,
-                away_score: updated.away_score,
+                ...updated,
               };
             })
             .sort((a, b) =>
@@ -150,8 +136,8 @@ export default function Matches() {
     debouncedRefs.current[matchId](updatedMatch);
   };
 
-  const markSaved = (matchId) => {
-    setSaved((prev) => ({ ...prev, [matchId]: true }));
+  const flash = (matchId, message) => {
+    setSaved((prev) => ({ ...prev, [matchId]: message }));
 
     setTimeout(() => {
       setSaved((prev) => {
@@ -159,12 +145,14 @@ export default function Matches() {
         delete next[matchId];
         return next;
       });
-    }, 1500);
+    }, 1200);
   };
 
   const fillRandomGuesses = () => {
     if (!window.confirm(t("matches.confirmFillRandom"))) return;
     matches.forEach((match) => {
+      if (isAfterKickoff(match)) return;
+
       const homeEmpty = match.guess_home === "" || match.guess_home === null;
       const awayEmpty = match.guess_away === "" || match.guess_away === null;
 
@@ -188,50 +176,59 @@ export default function Matches() {
     });
   };
 
-  const saveGuess = async (match) => {
+  // One save at a time per match, so that a new guess never overtakes the removal of the old one
+  const saveGuess = (match) => {
     if (!match) return;
+    const previous = saveQueue.current[match.id] ?? Promise.resolve();
+    saveQueue.current[match.id] = previous.then(() => sendGuess(match));
+  };
+
+  const sendGuess = async (match) => {
     const matchId = match.id;
+    const isEmpty = (value) => value === "" || value == null;
+    const complete = !isEmpty(match.guess_home) && !isEmpty(match.guess_away);
+    const existingGuess = guessesByMatchId.current[matchId];
 
-    const guessHome =
-      match.guess_home !== "" ? Number(match.guess_home) : null;
-    const guessAway =
-      match.guess_away !== "" ? Number(match.guess_away) : null;
+    if (!existingGuess && !complete) return;
 
-    if (!guessesByMatchId.current[matchId] && (guessHome === null || guessAway === null))
-      return;
-
-    const payload = { guess_home: guessHome, guess_away: guessAway };
     setSaving((prev) => ({ ...prev, [matchId]: true }));
 
     try {
-      const existingGuess = guessesByMatchId.current[matchId];
-      let res;
-      if (existingGuess?.id) {
-        res = await api.patch(`guesses/${existingGuess.id}/`, payload);
-      } else {
-        res = await api.post("guesses/", { match: matchId, ...payload });
+      if (!complete) {
+        // Half a guess is no guess: the old one must not count any more
+        await api.delete(`guesses/${existingGuess.id}/`);
+        delete guessesByMatchId.current[matchId];
+        flash(matchId, "removed");
+        return;
       }
 
-      guessesByMatchId.current[matchId] = res.data;
+      const payload = {
+        guess_home: Number(match.guess_home),
+        guess_away: Number(match.guess_away),
+      };
+      const res = existingGuess
+        ? await api.patch(`guesses/${existingGuess.id}/`, payload)
+        : await api.post("guesses/", { match: matchId, ...payload });
 
-      setMatches((prev) =>
-        prev.map((m) =>
-          m.id === matchId
-            ? {
-                ...m,
-                user_guess: res.data,
-                guess_home: res.data.guess_home,
-                guess_away: res.data.guess_away,
-              }
-            : m
-        )
-      );
-      markSaved(matchId);
+      guessesByMatchId.current[matchId] = res.data;
+      flash(matchId, "saved");
     } catch (err) {
+      const isLocked = err.response?.status === 403;
       setErrors((prev) => ({
         ...prev,
-        [matchId]: err.response?.data?.detail || t("matches.errorSave"),
+        [matchId]: t(isLocked ? "tip.lockedMatch" : "matches.errorSave"),
       }));
+      if (isLocked) {
+        // Show the guess that counts, not the one that was refused
+        const guess = guessesByMatchId.current[matchId];
+        setMatches((prev) =>
+          prev.map((m) =>
+            m.id === matchId
+              ? { ...m, guess_home: guess?.guess_home ?? "", guess_away: guess?.guess_away ?? "" }
+              : m
+          )
+        );
+      }
       console.error(err.response?.data || err.message);
     } finally {
       setSaving((prev) => ({ ...prev, [matchId]: false }));
@@ -242,165 +239,111 @@ export default function Matches() {
     return <div className="text-center mt-10">{t("matches.selectCompetition")}</div>;
   }
 
+  const locale = i18n.language?.startsWith("en") ? enGB : is;
+  const allStarted = matches.every(isAfterKickoff);
+
+  const stages = getStages(matches);
+
+  const matchesByDay = matches.reduce((days, match) => {
+    const day = format(parseISO(match.match_date), "yyyy-MM-dd");
+    (days[day] ??= []).push(match);
+    return days;
+  }, {});
+
   return (
-    <div className="max-w-5xl mx-auto mt-6">
-      <div className="flex justify-end mb-3">
-        <button
-          onClick={fillRandomGuesses}
-          disabled={matches.every(isAfterKickoff)}
-          className={`px-3 py-1.5 text-sm rounded transition ${
-            matches.every(isAfterKickoff)
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-600 text-white hover:bg-blue-700"
-          }`}
-        >
-          {t("matches.fillRandom")}
-        </button>
-      </div>
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-5">
+      <h1 className="text-2xl font-bold mb-3">{t("matches.title")}</h1>
 
-      <h1 className="text-xl font-bold mb-4">{t("matches.title")}</h1>
+      <LiveNow matches={matches} className="mb-4" />
 
-      {/* Desktop Table */}
-      <div className="hidden md:block">
-        <div className="grid grid-cols-[100px_1fr_30px_50px_50px_30px_1fr_60px] gap-2 font-semibold text-sm mb-2 items-start">
-          <div>{t("matches.date")}</div>
-          <div>{t("matches.homeShort")}</div>
-          <div></div>
-          <div>{t("matches.homeGuessShort")}</div>
-          <div>{t("matches.awayGuessShort")}</div>
-          <div></div>
-          <div>{t("matches.awayShort")}</div>
-          <div>{t("matches.score")}</div>
+      {!allStarted && (
+        <div className="flex flex-wrap gap-2 mb-3 text-sm sm:text-base">
+          <Link
+            to="/tip"
+            className="flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-2 sm:flex-none sm:gap-2 sm:px-4 font-semibold text-white transition hover:bg-blue-700"
+          >
+            <FootprintsIcon className="h-6 w-6 shrink-0" />
+            {t("tip.start")}
+          </Link>
+          <button
+            onClick={fillRandomGuesses}
+            className="flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-blue-600 bg-white px-2 sm:flex-none sm:gap-2 sm:px-4 font-semibold text-blue-600 transition hover:bg-blue-50"
+          >
+            <DiceIcon className="h-6 w-6 shrink-0 text-red-600" />
+            {t("matches.fillRandom")}
+          </button>
         </div>
+      )}
 
-        {matches.map((match) => {
-          const points = getPoints(match);
-          return (
-            <div
-              key={match.id}
-              className={`grid grid-cols-[100px_1fr_30px_50px_50px_30px_1fr_80px] items-center gap-2 border-b py-2 text-sm transition-colors ${
-                pointsHighlightClass(points)
-              }`}
-            >
-              <div>{format(parseISO(match.match_date), "yyyy-MM-dd HH:mm")}</div>
-              <div className="font-semibold truncate max-w-full" title={match.team_home.name}>
-                {match.team_home.name}
-              </div>
-              <div>
-                <img src={match.team_home.flag_url} alt={match.team_home.name} className="w-6 h-4" />
-              </div>
-              <div>
-                <input
-                  type="number"
-                  value={match.guess_home}
-                  disabled={isAfterKickoff(match)}
-                  onChange={(e) => handleInputChange(match.id, "guess_home", e.target.value)}
-                  placeholder={t("matches.placeholderHome")}
-                  className={`w-full border px-1 rounded text-center no-arrows ${
-                    isAfterKickoff(match) ? "bg-gray-100 cursor-not-allowed text-gray-500" : ""
-                  }`}
-                />
-              </div>
-              <div>
-                <input
-                  type="number"
-                  value={match.guess_away}
-                  disabled={isAfterKickoff(match)}
-                  onChange={(e) => handleInputChange(match.id, "guess_away", e.target.value)}
-                  placeholder={t("matches.placeholderAway")}
-                  className={`w-full border px-1 rounded text-center no-arrows ${
-                    isAfterKickoff(match) ? "bg-gray-100 cursor-not-allowed text-gray-500" : ""
-                  }`}
-                />
-              </div>
-              <div>
-                <img src={match.team_away.flag_url} alt={match.team_away.name} className="w-6 h-4" />
-              </div>
-              <div className="font-semibold text-right truncate max-w-full" title={match.team_away.name}>
-                {match.team_away.name}
-              </div>
-              <div className="flex justify-center items-center text-gray-500">
-                ({match.score_home ?? "-"} - {match.score_away ?? "-"})
-                <div className="ml-2 flex items-center gap-1">
-                  {saving[match.id] && <span className="text-gray-400 text-xs">{t("matches.saving")}</span>}
-                  <span className={`text-green-600 font-bold transition-opacity duration-500 ${
-                    saved[match.id] ? "opacity-100" : "opacity-0"
-                  }`}>
-                    ✓
-                  </span>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {Object.entries(matchesByDay).map(([day, dayMatches]) => (
+        <section key={day} className="mb-6">
+          <h2 className="sticky top-0 z-10 bg-gray-100 py-2 font-semibold text-gray-700 first-letter:uppercase">
+            {format(parseISO(day), "EEEE d. MMMM", { locale })}
+          </h2>
 
-      {/* Mobile Cards */}
-      <div className="md:hidden space-y-3">
-        {matches.map((match) => {
-          const points = getPoints(match);
-          return (
-            <div
-              key={match.id}
-              className={`border rounded p-3 text-sm transition-colors ${
-                pointsHighlightClass(points)
-              }`}
-            >
-              <div className="text-xs text-gray-500 mb-1">
-                {format(parseISO(match.match_date), "yyyy-MM-dd HH:mm")}
-              </div>
-              <div className="flex justify-between items-center mb-2">
-                <div className="flex items-center gap-2">
-                  <img src={match.team_home.flag_url} alt={match.team_home.name} className="w-6 h-4" />
-                  <span className="font-semibold truncate max-w-[120px]" title={match.team_home.name}>
-                    {match.team_home.name}
-                  </span>
-                </div>
-                <span className="text-gray-500">{match.score_home ?? "-"} : {match.score_away ?? "-"}</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold truncate max-w-[120px]" title={match.team_away.name}>
-                    {match.team_away.name}
-                  </span>
-                  <img src={match.team_away.flag_url} alt={match.team_away.name} className="w-6 h-4" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  value={match.guess_home}
+          <div className="space-y-3">
+            {dayMatches.map((match) => {
+              const points = getPoints(match);
+              return (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  home={match.guess_home}
+                  away={match.guess_away}
+                  onChangeHome={(value) => handleInputChange(match.id, "guess_home", value)}
+                  onChangeAway={(value) => handleInputChange(match.id, "guess_away", value)}
                   disabled={isAfterKickoff(match)}
-                  onChange={(e) => handleInputChange(match.id, "guess_home", e.target.value)}
-                  placeholder={t("matches.placeholderHome")}
-                  className={`border rounded px-2 py-1 text-center ${
-                    isAfterKickoff(match) ? "bg-gray-100 cursor-not-allowed text-gray-500" : ""
-                  }`}
+                  inputState={getInputState(match)}
+                  className={pointsCardClass(points)}
+                  info={
+                    <>
+                      <span className="font-semibold text-gray-900">
+                        {format(parseISO(match.match_date), "HH:mm")}
+                      </span>
+                      {match.group && <span> · {groupLabel(t, match, stages[match.id])}</span>}
+                    </>
+                  }
+                  status={
+                    <>
+                      {saving[match.id] && <span>{t("matches.saving")}</span>}
+                      {!saving[match.id] && saved[match.id] && (
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                            saved[match.id] === "saved" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
+                          }`}
+                        >
+                          {t(`matches.${saved[match.id]}`)}
+                        </span>
+                      )}
+                      <LiveScore match={match} />
+                      {isMatchFinished(match) && (
+                        <span className="tabular-nums">
+                          {t("matches.result")}{" "}
+                          <strong className="text-gray-900">
+                            {match.score_home}–{match.score_away}
+                          </strong>
+                        </span>
+                      )}
+                      {points !== null && (
+                        <span className={`rounded-full px-2.5 py-0.5 font-semibold ${pointsBadgeClass(points)}`}>
+                          {t("matches.points", { points })}
+                        </span>
+                      )}
+                    </>
+                  }
+                  footer={
+                    errors[match.id] && (
+                      <div role="alert" className="mt-3 text-sm text-red-700">
+                        {errors[match.id]}
+                      </div>
+                    )
+                  }
                 />
-                <input
-                  type="number"
-                  value={match.guess_away}
-                  disabled={isAfterKickoff(match)}
-                  onChange={(e) => handleInputChange(match.id, "guess_away", e.target.value)}
-                  placeholder={t("matches.placeholderAway")}
-                  className={`border rounded px-2 py-1 text-center ${
-                    isAfterKickoff(match) ? "bg-gray-100 cursor-not-allowed text-gray-500" : ""
-                  }`}
-                />
-              </div>
-
-              <div className="flex items-center gap-2 mt-1">
-                {saving[match.id] && <span className="text-xs text-gray-400">{t("matches.saving")}</span>}
-                <span className={`text-green-600 font-bold transition-opacity duration-500 ${
-                  saved[match.id] ? "opacity-100" : "opacity-0"
-                }`}>
-                  ✓
-                </span>
-              </div>
-              {errors[match.id] && <div className="text-red-600 text-xs mt-1">{errors[match.id]}</div>}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

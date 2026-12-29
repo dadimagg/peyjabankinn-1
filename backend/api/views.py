@@ -8,6 +8,7 @@ from django.db.models import (
     Count,
     Sum
 )
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from django_filters.rest_framework import DjangoFilterBackend
@@ -54,6 +55,7 @@ from api.serializers import (
     UserBonusAnswerSerializer,
     UserGuessSerializer,
     UserGuessCreateSerializer,
+    PlayerGuessSerializer,
 )
 from api.permissions import (
     BeforeObjectDatePermission,
@@ -174,6 +176,18 @@ class BonusQuestionChoicesViewSet(viewsets.ModelViewSet):
     queryset = BonusQuestionChoices.objects.all()
     serializer_class = BonusQuestionChoicesSerializer
     permission_classes = [IsStaffOrReadOnly]
+
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def player_guesses(request, username):
+    """Another player's guesses, only for matches that have started and are therefore locked."""
+    player = get_object_or_404(User, username=username)
+    guesses = UserGuess.objects.filter(user=player, match__match_date__lte=timezone.now())
+    competition_id = request.query_params.get("competition")
+    if competition_id:
+        guesses = guesses.filter(match__competition_id=competition_id)
+    return Response(PlayerGuessSerializer(guesses, many=True).data)
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticatedOrReadOnly])

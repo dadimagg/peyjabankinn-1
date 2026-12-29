@@ -9,6 +9,8 @@ import AdminBonus from "./pages/AdminBonus.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Matches from "./pages/Matches.jsx";
+import Tip from "./pages/Tip.jsx";
+import PlayerGuesses from "./pages/PlayerGuesses.jsx";
 import Scores from "./pages/Scores.jsx";
 import AdminScores from "./pages/AdminScores.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
@@ -38,12 +40,32 @@ function App() {
         {/* Matches page: public */}
         <Route path="/matches" element={<Matches />} />
 
+        {/* Tip step by step */}
+        <Route
+          path="/tip"
+          element={
+            <ProtectedRoute>
+              <Tip />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Leaderboard: logged-in users only */}
         <Route
           path="/scores"
           element={
             <ProtectedRoute>
               <Scores />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* One player's guesses for matches that have started */}
+        <Route
+          path="/scores/:username"
+          element={
+            <ProtectedRoute>
+              <PlayerGuesses />
             </ProtectedRoute>
           }
         />

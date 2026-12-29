@@ -18,6 +18,21 @@ services:
     depends_on:
       - db
 
+  # Fetches live scores while matches are played. Stops by itself without a key.
+  livescore:
+    image: 401876438340.dkr.ecr.eu-west-1.amazonaws.com/peyjabanki-api:latest
+    command: python manage.py update_scores --loop
+    environment:
+      - DEBUG=0
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - SECRET_KEY=${SECRET_KEY}
+      - HIGHLIGHTLY_API_KEY=${HIGHLIGHTLY_API_KEY:-}
+    restart: on-failure
+    depends_on:
+      - db
+
   # Frontend + Nginx
   frontend:
     image: 401876438340.dkr.ecr.eu-west-1.amazonaws.com/peyjabanki-frontend:latest

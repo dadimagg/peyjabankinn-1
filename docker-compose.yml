@@ -13,6 +13,22 @@ services:
     depends_on:
       - db
 
+  # Fetches live scores while matches are played. Stops by itself without a key.
+  livescore:
+    build:
+      context: ./backend
+    command: python manage.py update_scores --loop
+    volumes:
+      - ./backend:/app
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - HIGHLIGHTLY_API_KEY=${HIGHLIGHTLY_API_KEY:-}
+    restart: on-failure
+    depends_on:
+      - db
+
   frontend:
     image: node:20
     working_dir: /app

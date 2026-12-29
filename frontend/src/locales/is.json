@@ -1,13 +1,106 @@
 {
-  "matches": "Leikir",
-  "leaderboard": "Stigatafla",
-  "bonus": "Aukaspurningar",
-  "admin_scores": "Leikir(Admin)",
-  "admin_bonus": "Aukaspurningar(Admin)",
+  "matches": {
+    "group": "Riðill {{group}}",
+    "result": "Úrslit",
+    "points": "{{points}} stig",
+    "removed": "Giski eytt",
+    "saved": "Vistað",
+    "title": "Leikir",
+    "date": "Dagsetning",
+    "home": "Heimalið",
+    "homeShort": "Heima",
+    "away": "Útilið",
+    "awayShort": "Úti",
+    "homeGuess": "Heimalið spá",
+    "homeGuessShort": "HS",
+    "awayGuess": "Útilið spá",
+    "awayGuessShort": "ÚS",
+    "score": "Stig",
+    "saving": "Skrái…",
+    "placeholderHome": "Heim",
+    "placeholderAway": "Úti",
+    "selectCompetition": "Velja keppni",
+    "errorSave": "Mistókst að vista spá fyrir þennan leik.",
+    "fillRandom": "Slembival á auða",
+    "confirmFillRandom": "Viltu nota slembival?",
+    "test": "test"
+  },
+  "leaderboard": {
+    "title": "Stigatafla",
+    "selectCompetition": "Veldu keppni",
+    "loading": "Hleð stigatöflu...",
+    "player": "Leikmaður",
+    "matchPoints": "Stig úr leikjum",
+    "bonusPoints": "Bónusstig",
+    "total": "Samtals",
+    "exact": "Báðar réttar",
+    "oneScore": "Önnur rétt",
+    "correctBonus": "Réttur bónus",
+    "points": "Stig",
+    "stats": "Tölfræði",
+    "yourPosition": "Þín staða",
+    "pointsAbbr": "stig",
+    "paid": "Greitt",
+    "notPaid": "Ógreitt",
+    "markPaid": "Merkja sem greitt",
+    "markNotPaid": "Merkja sem ógreitt",
+    "confirmNotPaid": "Merkja {{username}} sem ógreitt?",
+    "paidError": "Ekki tókst að vista. Reyndu aftur.",
+    "matchShort": "Leikir",
+    "bonusShort": "Bónus",
+    "you": "Þú"
+  },
+  "bonus": {
+    "title": "Aukaspurningar",
+    "answeredOf": "Svarað {{answered}} af {{total}}",
+    "loading": "Hleð aukaspurningar…",
+    "selectCompetition": "Veldu keppni til að svara aukaspurningum.",
+    "submitError": "Mistókst að skila svari. Reyndu aftur.",
+    "forbidden": "Þessi aðgerð er ekki lengur leyfileg.",
+    "progress": "Svarað",
+    "choose": "Veldu svar",
+    "clear": "Hreinsa svar",
+    "removed": "Svari eytt",
+    "change": "Breyta",
+    "close": "Loka",
+    "noAnswer": "Ekkert svar",
+    "correct": "Rétt",
+    "wrong": "Rangt",
+    "correctAnswer": "Rétt svar: {{answer}}",
+    "locked": "Mótið er byrjað, svo svörin eru læst."
+  },
+  "admin_scores": "Skrá úrslit",
+  "admin_bonus": "Rétt svör",
+  "menu": "Valmynd",
   "logout": "Útskrá",
   "login": "Innskráning",
   "register": "Nýskráning",
-  "select_competition": "Velja Keppni",
+  "live": {
+    "now": "Í gangi núna",
+    "started": "Hafinn",
+    "yourGuess": "Þitt tipp",
+    "first_half": "Fyrri hálfleikur",
+    "half_time": "Hálfleikur",
+    "second_half": "Seinni hálfleikur",
+    "extra_time": "Framlenging",
+    "penalties": "Vítakeppni",
+    "interrupted": "Stopp",
+    "after_extra_time": "Eftir framlengingu",
+    "after_penalties": "Eftir vítakeppni"
+  },
+  "player": {
+    "guessesOf": "Giskin hjá {{username}}",
+    "guess": "Gisk",
+    "noGuess": "Ekkert gisk",
+    "score": "Úrslit",
+    "none": "Enginn leikur er byrjaður. Giskin sjást hér þegar leikirnir hefjast.",
+    "error": "Ekki tókst að sækja giskin."
+  },
+  "competition": {
+    "label": "Mót",
+    "viewing": "Þú ert að skoða {{name}}",
+    "back": "Fara í {{name}}"
+  },
   "common": {
     "loading": "Hleð...",
     "brandName": "Peyjabanki"
@@ -27,6 +120,7 @@
     },
     "register": {
       "title": "Nýskráning",
+      "fullName": "Fullt nafn",
       "username": "Notendanafn",
       "email": "Netfang",
       "password": "Lykilorð",
@@ -60,48 +154,24 @@
       "passwordMismatch": "Lykilorðin passa ekki saman."
     }
   },
-  "leaderboard": {
-    "title": "Stigatafla",
-    "selectCompetition": "Veldu keppni",
-    "loading": "Hleð stigatöflu...",
-    "player": "Leikmaður",
-    "matchPoints": "Stig úr leikjum",
-    "bonusPoints": "Bónusstig",
-    "total": "Samtals",
-    "exact": "Báðar réttar",
-    "oneScore": "Önnur rétt",
-    "correctBonus": "Réttur bónus",
-    "points": "Stig",
-    "stats": "Tölfræði",
-    "yourPosition": "Þín staða",
-    "pointsAbbr": "stig",
-    "paid": "Greitt",
-    "notPaid": "Ógreitt",
-    "markPaid": "Merkja sem greitt",
-    "markNotPaid": "Merkja sem ógreitt",
-    "confirmNotPaid": "Merkja {{username}} sem ógreitt?",
-    "paidError": "Ekki tókst að vista. Reyndu aftur."
-  },
   "frontpage": {
+    "tip": "Byrja að tippa",
     "welcome": "Velkomin!",
     "welcomeUser": "Velkomin, {{username}}!",
     "subtitle": "",
     "info": {
-      "title": "Hvernig virkar þetta",
-      "description": "Peyjabankinn er frábær leikur sem gerir það ennþá skemmtilegra að fylgjast með stórmóti í handbolta.",
-      "paymentTitle": "Þátttaka og greiðslur",
-      "paymentDescription": "Þátttaka krefst inngöngugjalds, sem þarf að vera búið að ganga frá fyrir kl 16:30 miðvikudaginn 13. janúar. Hafi millifærsla ekki átt sér stað fyrir þann tíma verður viðkomandi fjarlægður úr leiknum. Greitt er með bankamillifærslu til skipuleggjanda keppninnar.",
-      "amount": "Upphæð",
-      "ssn": "Kennitala",
       "account": "Reikningur",
-      "reference": "Skýring"
+      "ssn": "Kennitala"
     },
     "rules": {
       "title": "Stigareglur",
-      "bonus": "Bónusspurning: 6 stig fyrir hverja rétta",
-      "exact": "Báðar tölur réttar: 5 stig",
-      "resultPlusOne": "Rétt úrslit og önnur talan rétt: 3 stig",
-      "result": "Rétt úrslit: 1 stig"
+      "example": "Dæmi: leikurinn endar",
+      "youGuess": "Þú tippar",
+      "exact": "Báðar tölur réttar",
+      "resultPlusOne": "Rétt úrslit og önnur talan rétt",
+      "result": "Rétt úrslit en hvorug talan rétt",
+      "wrong": "Röng úrslit, líka þótt önnur talan sé rétt",
+      "bonus": "Fyrir hverja rétta aukaspurningu"
     },
     "cards": {
       "matches": {
@@ -116,36 +186,90 @@
         "title": "Bónusspurningar",
         "description": "Svaraðu sérstökum spurningum fyrir auka stig."
       }
+    },
+    "howTo": {
+      "title": "Leikreglur",
+      "guess": {
+        "title": "Tippaðu á lokatölur",
+        "text": "Þú slærð inn hvað hvort lið skorar mörg mörk í hverjum leik."
+      },
+      "change": {
+        "title": "Þú mátt skipta um skoðun",
+        "text": "Hægt er að breyta tippinu þangað til leikurinn byrjar. Þá læsist það."
+      },
+      "bonus": {
+        "title": "Svaraðu aukaspurningunum",
+        "text": "Þær læsast allar þegar mótið hefst."
+      },
+      "pay": {
+        "title": "Greiddu þátttökugjaldið",
+        "text": "Upplýsingar um greiðslu og frest eru hér fyrir ofan."
+      }
+    },
+    "payment": {
+      "title": "Þátttökugjald",
+      "deadlineLabel": "Greiða þarf fyrir",
+      "deadline": "kl. 16:30 miðvikudaginn 13. janúar",
+      "late": "Ef greiðslan er ekki komin þá ertu tekin(n) úr leiknum.",
+      "how": "Millifærðu á þennan reikning",
+      "reference": "Skýring (settu notendanafnið þitt)",
+      "copy": "Afrita",
+      "copied": "Afritað"
     }
   },
-  "matches": {
-    "title": "Leikir",
-    "date": "Dagsetning",
-    "home": "Heimalið",
-    "homeShort": "Heima",
-    "away": "Útilið",
-    "awayShort": "Úti",
-    "homeGuess": "Heimalið spá",
-    "homeGuessShort": "HS",
-    "awayGuess": "Útilið spá",
-    "awayGuessShort": "ÚS",
-    "score": "Stig",
-    "saving": "Skrái…",
-    "placeholderHome": "Heim",
-    "placeholderAway": "Úti",
-    "selectCompetition": "Velja keppni",
-    "errorSave": "Mistókst að vista spá fyrir þennan leik.",
-    "fillRandom": "Slembival á auða",
-    "confirmFillRandom": "Viltu nota slembival?",
-    "test": "test"
+  "tip": {
+    "start": "Tippa í skrefum",
+    "match": "{{stage}} · leikur {{number}} af {{total}}",
+    "bonus": "Aukaspurning {{number}} af {{total}}",
+    "back": "Til baka",
+    "next": "Áfram",
+    "skip": "Sleppa",
+    "retry": "Reyna aftur",
+    "errorSave": "Ekki tókst að vista.",
+    "errorLoad": "Ekki tókst að sækja leikina.",
+    "doneTitle": "Allt komið!",
+    "doneText": "Þú ert með tipp á alla opna leiki og svör við öllum aukaspurningum.",
+    "missingTitle": "Þú átt eitthvað eftir",
+    "missingMatches": "Leikir án tipps: {{total}}",
+    "missingBonus": "Ósvaraðar aukaspurningar: {{total}}",
+    "finish": "Klára það sem vantar",
+    "review": "Skoða öll tippin",
+    "closedTitle": "Ekkert opið",
+    "closedText": "Allir leikir í þessari keppni eru byrjaðir.",
+    "teamsUnknown": "Opnast þegar liðin eru komin",
+    "moreLater": "Fleiri leikir bætast við þegar ljóst er hvaða lið keppa.",
+    "lockedMatch": "Leikurinn er byrjaður, svo ekki er lengur hægt að tippa á hann.",
+    "lockedBonus": "Mótið er byrjað, svo aukaspurningarnar eru læstar."
   },
-  "bonus": {
-    "title": "Aukaspurningar",
-    "answeredOf": "Svarað {{answered}} af {{total}}",
-    "loading": "Hleð aukaspurningar…",
-    "selectCompetition": "Veldu keppni til að svara aukaspurningum.",
-    "submitError": "Mistókst að skila svari. Reyndu aftur.",
-    "forbidden": "Þessi aðgerð er ekki lengur leyfileg."
+  "stages": {
+    "round": "{{round}}. umferð",
+    "main": "Milliriðill",
+    "mainGroup": "Milliriðill {{group}}",
+    "knockout": "Úrslit",
+    "bonus": "Auka"
+  },
+  "adminScores": {
+    "title": "Skrá úrslit",
+    "missing": "Vantar",
+    "upcoming": "Framundan",
+    "done": "Komið",
+    "missingEmpty": "Engin úrslit vantar.",
+    "upcomingEmpty": "Engir leikir framundan.",
+    "doneEmpty": "Engin úrslit eru komin.",
+    "save": "Vista úrslit",
+    "clear": "Eyða úrslitum",
+    "needBoth": "Sláðu inn báðar tölur"
+  },
+  "adminBonus": {
+    "title": "Rétt svör",
+    "help": "Opnaðu spurningu og veldu rétta svarið. Stigin uppfærast þá sjálfkrafa.",
+    "noAnswer": "Rétt svar vantar",
+    "noChoices": "Engir svarmöguleikar komnir.",
+    "newChoice": "Nýr svarmöguleiki",
+    "newQuestion": "Ný aukaspurning",
+    "questionText": "Spurning",
+    "add": "Bæta við",
+    "confirm": "Merkja „{{answer}}“ sem rétt svar við „{{question}}“?",
+    "errorLoad": "Ekki tókst að sækja spurningarnar."
   }
 }
-

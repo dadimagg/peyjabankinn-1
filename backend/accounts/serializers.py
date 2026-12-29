@@ -12,10 +12,11 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True)
+    full_name = serializers.CharField(write_only=True, max_length=150)
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'password', 'first_name', 'last_name')
+        fields = ('username', 'email', 'password', 'full_name')
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
@@ -23,6 +24,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        # The last word is the last name, so get_full_name() gives the whole name back
+        first_name, _, last_name = " ".join(attrs.pop('full_name').split()).rpartition(" ")
+        attrs['first_name'], attrs['last_name'] = (first_name, last_name) if first_name else (last_name, "")
         user = User(**{k: v for k, v in attrs.items() if k != 'password'})
         try:
             validate_password(attrs['password'], user)

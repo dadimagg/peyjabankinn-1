@@ -66,8 +66,11 @@ class AuthTests(ApiTestCase):
     def test_register_login_refresh_and_me(self):
         res = self.client.post("/api/auth/register/", {
             "username": "new", "email": "new@example.com", "password": "pass-1234-word",
+            "full_name": "Anna  Sif Jónsdóttir ",
         })
         self.assertEqual(res.status_code, 201)
+        user = User.objects.get(username="new")
+        self.assertEqual((user.first_name, user.last_name), ("Anna Sif", "Jónsdóttir"))
         self.assertNotIn("password", res.data)
 
         res = self.client.post("/api/auth/login/", {"username": "new", "password": "pass-1234-word"})
@@ -99,7 +102,7 @@ class AuthTests(ApiTestCase):
     def test_weak_passwords_are_rejected(self):
         for password in ("1", "abc12", "password", "12345678901"):
             res = self.client.post("/api/auth/register/", {
-                "username": "weak", "email": "weak@example.com", "password": password,
+                "username": "weak", "email": "weak@example.com", "password": password, "full_name": "Weak User",
             })
             self.assertEqual(res.status_code, 400, password)
             self.assertIn("password", res.data)
@@ -109,6 +112,7 @@ class AuthTests(ApiTestCase):
         for username, password in (("jonas", "jonas7"), ("gudrun", "peyji1")):
             res = self.client.post("/api/auth/register/", {
                 "username": username, "email": f"{username}@example.com", "password": password,
+                "full_name": "Test User",
             })
             self.assertEqual(res.status_code, 201, res.data)
 
@@ -146,6 +150,16 @@ class AuthTests(ApiTestCase):
         self.assertIn(self.login(" "), (400, 401))
         User.objects.filter(pk=self.user.pk).update(is_active=False)
         self.assertEqual(self.login("anna@example.com"), 401)
+
+    def test_full_name_is_required_when_registering(self):
+        data = {"username": "new", "email": "new@example.com", "password": "pass-1234-word"}
+        for name in ({}, {"full_name": " "}):
+            res = self.client.post("/api/auth/register/", {**data, **name})
+            self.assertEqual(res.status_code, 400)
+            self.assertIn("full_name", res.data)
+        res = self.client.post("/api/auth/register/", {**data, "full_name": "Björk"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(User.objects.get(username="new").get_full_name(), "Björk")
 
     def test_login_attempts_are_limited_per_user_and_address(self):
         def login(username, password, ip="10.0.0.1"):
@@ -362,6 +376,29 @@ class LeaderboardTests(ApiTestCase):
         self.client.force_authenticate(self.staff)
         res = self.client.get("/api/scores/", {"competition": self.past.id})
         self.assertEqual({r["user"]: r["paid"] for r in res.data}, {"anna": True, "bjorn": False, "admin": None})
+
+
+class PlayerGuessesTests(ApiTestCase):
+    url = "/api/scores/bjorn/guesses/"
+
+    def test_only_started_matches_are_shown(self):
+        started, upcoming = self.game(self.past, days=-1), self.game(self.past, days=1)
+        for game in (started, upcoming):
+            UserGuess.objects.create(user=self.other, match=game, guess_home=30, guess_away=25)
+        UserGuess.objects.create(user=self.user, match=started, guess_home=1, guess_away=2)
+
+        for viewer in (self.user, self.other, self.staff):
+            self.client.force_authenticate(viewer)
+            res = self.client.get(self.url, {"competition": self.past.id})
+            self.assertEqual(res.data, [{"match": started.id, "guess_home": 30, "guess_away": 25}])
+            self.assertEqual(self.client.get(self.url).data, res.data)
+        self.assertEqual(self.client.get(self.url, {"competition": self.future.id}).data, [])
+
+    def test_needs_login_and_an_existing_player(self):
+        self.assertEqual(self.client.get(self.url).status_code, 401)
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.get("/api/scores/nobody/guesses/").status_code, 404)
+        self.assertEqual(self.client.post(self.url).status_code, 405)
 
 
 class CompetitionTests(ApiTestCase):

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import AuthLayout from "../components/AuthLayout";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -10,6 +11,7 @@ export default function Register() {
   const { token } = useAuth();
 
   const [form, setForm] = useState({
+    full_name: "",
     username: "",
     email: "",
     password: "",
@@ -54,94 +56,103 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white p-6 rounded-2xl shadow-lg">
-        {/* Logo */}
-        <div className="flex justify-center mb-6">
-          <img
-            src="/peyjabanki-bw-logo.png"
-            alt={t("common.brandName")}
-            className="h-14"
+    <AuthLayout>
+      <h1 className="text-3xl font-bold text-center mb-6">
+        {t("auth.register.title")}
+      </h1>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Full name */}
+        <div>
+          <input
+            name="full_name"
+            value={form.full_name}
+            placeholder={t("auth.register.fullName")}
+            aria-label={t("auth.register.fullName")}
+            onChange={handleChange}
+            autoComplete="name"
+            maxLength={150}
+            required
+            className="w-full border rounded-lg px-3 py-2.5 focus:ring focus:ring-blue-300 outline-none"
           />
+          {errors.full_name && (
+            <p className="text-xs text-red-600 mt-1">
+              {errors.full_name[0]}
+            </p>
+          )}
         </div>
 
-        <h1 className="text-3xl font-bold text-center mb-6">
-          {t("auth.register.title")}
-        </h1>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {/* Username */}
-          <div>
-            <input
-              name="username"
-              value={form.username}
-              placeholder={t("auth.register.username")}
-              onChange={handleChange}
-              className="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-green-300 outline-none"
-            />
-            {errors.username && (
-              <p className="text-xs text-red-600 mt-1">
-                {errors.username[0]}
-              </p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div>
-            <input
-              name="email"
-              type="email"
-              value={form.email}
-              placeholder={t("auth.register.email")}
-              onChange={handleChange}
-              className="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-green-300 outline-none"
-            />
-            {errors.email && (
-              <p className="text-xs text-red-600 mt-1">
-                {errors.email[0]}
-              </p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div>
-            <input
-              name="password"
-              type="password"
-              value={form.password}
-              placeholder={t("auth.register.password")}
-              onChange={handleChange}
-              className="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-green-300 outline-none"
-            />
-            {errors.password && (
-              <p className="text-xs text-red-600 mt-1">
-                {t("auth.passwordRules")}
-              </p>
-            )}
-          </div>
-
-          {/* General error */}
-          {errors.general && (
-            <div className="text-sm text-red-600 text-center">
-              {errors.general}
-            </div>
+        {/* Username */}
+        <div>
+          <input
+            name="username"
+            value={form.username}
+            placeholder={t("auth.register.username")}
+            onChange={handleChange}
+            className="w-full border rounded-lg px-3 py-2.5 focus:ring focus:ring-blue-300 outline-none"
+          />
+          {errors.username && (
+            <p className="text-xs text-red-600 mt-1">
+              {errors.username[0]}
+            </p>
           )}
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className={`w-full py-2 rounded-lg font-semibold text-white transition ${
-              submitting
-                ? "bg-green-400 cursor-not-allowed"
-                : "bg-green-600 hover:bg-green-700"
-            }`}
-          >
-            {submitting
-              ? t("auth.register.submitting")
-              : t("auth.register.submit")}
-          </button>
-        </form>
-      </div>
-    </div>
+        {/* Email */}
+        <div>
+          <input
+            name="email"
+            type="email"
+            value={form.email}
+            placeholder={t("auth.register.email")}
+            onChange={handleChange}
+            className="w-full border rounded-lg px-3 py-2.5 focus:ring focus:ring-blue-300 outline-none"
+          />
+          {errors.email && (
+            <p className="text-xs text-red-600 mt-1">
+              {errors.email[0]}
+            </p>
+          )}
+        </div>
+
+        {/* Password */}
+        <div>
+          <input
+            name="password"
+            type="password"
+            value={form.password}
+            placeholder={t("auth.register.password")}
+            onChange={handleChange}
+            className="w-full border rounded-lg px-3 py-2.5 focus:ring focus:ring-blue-300 outline-none"
+          />
+          {errors.password && (
+            <p className="text-xs text-red-600 mt-1">
+              {t("auth.passwordRules")}
+            </p>
+          )}
+        </div>
+
+        {/* General error */}
+        {errors.general && (
+          <div className="text-sm text-red-600 text-center">
+            {errors.general}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`w-full min-h-12 rounded-lg font-semibold text-white transition ${
+            submitting
+              ? "bg-blue-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
+          }`}
+        >
+          {submitting
+            ? t("auth.register.submitting")
+            : t("auth.register.submit")}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
