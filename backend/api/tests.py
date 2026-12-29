@@ -5,7 +5,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -256,8 +256,8 @@ class CompetitionTests(ApiTestCase):
 class ImportWorlds2027Tests(TestCase):
     directory = Path(settings.BASE_DIR) / "data" / "worlds_2027"
 
-    def run_import(self):
-        call_command("import_competition", str(self.directory), stdout=StringIO())
+    def run_import(self, **options):
+        call_command("import_competition", str(self.directory), stdout=StringIO(), **options)
 
     def test_import(self):
         self.run_import()
@@ -272,19 +272,20 @@ class ImportWorlds2027Tests(TestCase):
             self.assertEqual(len(pairs), 6, group)
             self.assertEqual(len(frozenset().union(*pairs)), 4, group)
 
-        iceland = games.get(team_home__name="Iceland", team_away__name="Bahrain")
+        iceland = games.get(team_home__name="Ísland", team_away__name="Barein")
         self.assertEqual(iceland.match_date, datetime(2027, 1, 15, 19, 30, tzinfo=dt_timezone.utc))
         self.assertEqual(iceland.venue, "GETEC Arena, Magdeburg")
 
         sizes = {q.question: q.available_question_choices.count() for q in BonusQuestion.objects.all()}
-        self.assertEqual(len(sizes), 7)
+        self.assertEqual(len(sizes), 9)
+        self.assertEqual(sizes["Hversu mörg rauð spjöld fáum við?"], 11)
         self.assertEqual(sizes["1. sæti"], 32)
         self.assertEqual(sizes["Markahæstur"], 18)
 
     def test_rerun_updates_times_and_keeps_scores(self):
         self.run_import()
         before = (Game.objects.count(), Team.objects.count(), BonusQuestionChoices.objects.count())
-        game = Game.objects.get(team_home__name="Iceland", team_away__name="Bahrain")
+        game = Game.objects.get(team_home__name="Ísland", team_away__name="Barein")
         Game.objects.filter(pk=game.pk).update(match_date=timezone.now(), score_home=30)
         self.run_import()
         self.assertEqual(
@@ -293,3 +294,37 @@ class ImportWorlds2027Tests(TestCase):
         game.refresh_from_db()
         self.assertEqual(game.score_home, 30)
         self.assertEqual(game.match_date, datetime(2027, 1, 15, 19, 30, tzinfo=dt_timezone.utc))
+
+    def test_replace_removes_wrong_data_but_not_other_competitions(self):
+        euro = Competition.objects.create(short_name="Euro", name="Euro", start_date=timezone.now())
+        worlds = Competition.objects.create(short_name="HM 2027", name="HM 2027", start_date=timezone.now())
+        iceland, denmark = (Team.objects.create(name=n) for n in ("Ísland", "Danmörk"))
+        wrong, shared = Team.objects.create(name="Iceland"), Team.objects.create(name="Sviss")
+        for competition, home, away in ((euro, iceland, denmark), (euro, shared, denmark), (worlds, wrong, shared)):
+            Game.objects.create(
+                competition=competition, team_home=home, team_away=away, group="A", match_date=timezone.now()
+            )
+        for competition, text in ((euro, "Ísland"), (euro, "Sviss"), (worlds, "Iceland"), (worlds, "Sviss")):
+            question, _ = BonusQuestion.objects.get_or_create(question="1. sæti", competition=competition)
+            choice, _ = BonusChoices.objects.get_or_create(choice=text)
+            BonusQuestionChoices.objects.create(question=question, choice=choice)
+
+        self.run_import(replace=True)
+
+        self.assertEqual(Game.objects.filter(competition=euro).count(), 2)
+        self.assertEqual(Game.objects.filter(competition=worlds).count(), 48)
+        self.assertFalse(Team.objects.filter(name="Iceland").exists())
+        self.assertFalse(BonusChoices.objects.filter(choice="Iceland").exists())
+        self.assertTrue(Team.objects.filter(name="Sviss").exists())
+        self.assertTrue(Game.objects.filter(competition=worlds, team_home=iceland).exists())
+        euro_choices = BonusQuestionChoices.objects.filter(question__competition=euro)
+        self.assertEqual({c.choice.choice for c in euro_choices}, {"Ísland", "Sviss"})
+
+    def test_replace_is_refused_after_someone_has_guessed(self):
+        self.run_import()
+        user = User.objects.create_user("anna")
+        guess = UserGuess.objects.create(user=user, match=Game.objects.first(), guess_home=1, guess_away=0)
+        with self.assertRaises(CommandError):
+            self.run_import(replace=True)
+        self.assertTrue(UserGuess.objects.filter(pk=guess.pk).exists())
+        self.assertEqual(Game.objects.count(), 48)

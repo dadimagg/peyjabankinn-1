@@ -4,38 +4,38 @@
   "timezone": "Europe/Berlin",
   "start_date": "2027-01-13 17:30",
   "teams": {
-    "Algeria": "DZ",
-    "Angola": "AO",
-    "Argentina": "AR",
-    "Bahrain": "BH",
-    "Brazil": "BR",
-    "Cape Verde": "CV",
-    "Chile": "CL",
-    "Croatia": "HR",
-    "Denmark": "DK",
-    "Egypt": "EG",
-    "Faroe Islands": "FO",
-    "France": "FR",
-    "Germany": "DE",
-    "Greece": "GR",
-    "Iceland": "IS",
-    "Italy": "IT",
+    "Alsír": "DZ",
+    "Angóla": "AO",
+    "Argentína": "AR",
+    "Bandaríkin": "US",
+    "Barein": "BH",
+    "Brasilía": "BR",
+    "Danmörk": "DK",
+    "Egyptaland": "EG",
+    "Frakkland": "FR",
+    "Færeyjar": "FO",
+    "Grikkland": "GR",
+    "Grænhöfðaeyjar": "CV",
+    "Ísland": "IS",
+    "Ítalía": "IT",
     "Japan": "JP",
-    "Kuwait": "KW",
-    "North Macedonia": "MK",
-    "Norway": "NO",
-    "Poland": "PL",
-    "Portugal": "PT",
-    "Qatar": "QA",
-    "Saudi Arabia": "SA",
-    "Serbia": "RS",
-    "Slovenia": "SI",
-    "Spain": "ES",
-    "Sweden": "SE",
-    "Tunisia": "TN",
-    "Türkiye": "TR",
-    "USA": "US",
-    "Uruguay": "UY"
+    "Katar": "QA",
+    "Króatía": "HR",
+    "Kúveit": "KW",
+    "Norður Makedónía": "MK",
+    "Noregur": "NO",
+    "Portúgal": "PT",
+    "Pólland": "PL",
+    "Sádi-Arabía": "SA",
+    "Serbía": "RS",
+    "Síle": "CL",
+    "Slóvenía": "SI",
+    "Spánn": "ES",
+    "Svíþjóð": "SE",
+    "Túnis": "TN",
+    "Tyrkland": "TR",
+    "Úrúgvæ": "UY",
+    "Þýskaland": "DE"
   },
   "choice_lists": {
     "players": [
@@ -58,7 +58,7 @@
       "Ýmir Örn Gíslason",
       "Þorsteinn Leó Gunnarsson"
     ],
-    "numbers": [
+    "saves": [
       "1",
       "2",
       "3",
@@ -69,6 +69,40 @@
       "8",
       "9",
       "10+"
+    ],
+    "red_cards": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10+"
+    ],
+    "goals": [
+      "0-10",
+      "11-20",
+      "21-30",
+      "31-40",
+      "41+"
+    ],
+    "placement": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12+"
     ]
   },
   "bonus_questions": [
@@ -94,11 +128,19 @@
     },
     {
       "question": "Hversu mörg víti verja markmennirnir?",
-      "choices": "numbers"
+      "choices": "saves"
     },
     {
       "question": "Hversu mörg rauð spjöld fáum við?",
-      "choices": "numbers"
+      "choices": "red_cards"
+    },
+    {
+      "question": "Hversu mörg mörk skorar Elliði?",
+      "choices": "goals"
+    },
+    {
+      "question": "Í hvaða sæti lendir Ísland",
+      "choices": "placement"
     }
   ]
 }
