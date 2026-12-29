@@ -16,6 +16,7 @@ from api.models import (
     BonusQuestionChoices,
     Competition,
     Game,
+    Participant,
     Team,
     UserBonusAnswer,
     UserGuess,
@@ -196,6 +197,46 @@ class GuessTests(ApiTestCase):
         self.assertEqual(self.client.patch(url, {"score_home": 30}).status_code, 403)
         self.client.force_authenticate(self.staff)
         self.assertEqual(self.client.patch(url, {"score_home": 30}).status_code, 200)
+
+
+class ParticipantTests(ApiTestCase):
+    def test_created_once_on_first_guess_or_bonus_answer(self):
+        self.client.force_authenticate(self.user)
+        for days in (1, 2):
+            self.client.post("/api/guesses/", {"match": self.game(self.future, days).id, "guess_home": 1, "guess_away": 0})
+        Participant.objects.update(paid=True)
+        question, choices = self.question(self.future)
+        self.client.post("/api/bonus-answers/", {"question": question.id, "answer": choices[0].id})
+        participant = Participant.objects.get()
+        self.assertEqual((participant.user, participant.competition), (self.user, self.future))
+        self.assertTrue(participant.paid)
+
+        self.client.force_authenticate(self.other)
+        self.client.post("/api/bonus-answers/", {"question": question.id, "answer": choices[0].id})
+        self.assertFalse(Participant.objects.get(user=self.other).paid)
+
+    def test_not_created_when_the_guess_is_refused(self):
+        self.client.force_authenticate(self.user)
+        self.client.post("/api/guesses/", {"match": self.game(self.past, -1).id, "guess_home": 1, "guess_away": 0})
+        self.assertFalse(Participant.objects.exists())
+
+    def test_admin_can_filter_and_mark_as_paid(self):
+        User.objects.create_superuser("boss", "boss@example.com", "pass-1234-word")
+        self.client.login(username="boss", password="pass-1234-word")
+        row = Participant.objects.create(user=self.user, competition=self.future)
+        Participant.objects.create(user=self.other, competition=self.future, paid=True)
+        url = "/admin/api/participant/"
+
+        res = self.client.get(url, {"competition__id__exact": self.future.id, "paid__exact": 0}, secure=True)
+        self.assertContains(res, "anna@example.com")
+        self.assertNotContains(res, "bjorn@example.com")
+
+        res = self.client.post(f"{url}?paid__exact=0", {
+            "form-TOTAL_FORMS": 1, "form-INITIAL_FORMS": 1, "form-0-id": row.id, "form-0-paid": "on", "_save": "Save",
+        }, secure=True)
+        self.assertEqual(res.status_code, 302)
+        row.refresh_from_db()
+        self.assertTrue(row.paid)
 
 
 class LeaderboardTests(ApiTestCase):

@@ -12,6 +12,18 @@ class Competition(models.Model):
     def __str__(self):
         return self.name
 
+class Participant(models.Model):
+    """A user taking part in a competition. Created on their first guess or bonus answer."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="participations")
+    competition = models.ForeignKey(Competition, on_delete=models.CASCADE, related_name="participants")
+    paid = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ("user", "competition")
+
+    def __str__(self):
+        return f"{self.user.username} in {self.competition}"
+
 class BonusChoices(models.Model):
     choice = models.CharField(max_length=200)
 
