@@ -75,7 +75,11 @@
     "yourPosition": "Your Position",
     "pointsAbbr": "pts",
     "paid": "Paid",
-    "notPaid": "Not paid"
+    "notPaid": "Not paid",
+    "markPaid": "Mark as paid",
+    "markNotPaid": "Mark as not paid",
+    "confirmNotPaid": "Mark {{username}} as not paid?",
+    "paidError": "Could not save. Try again."
   },
   "frontpage": {
     "welcome": "Welcome!",

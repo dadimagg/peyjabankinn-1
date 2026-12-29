@@ -5,17 +5,33 @@ import { useCompetition } from "../context/CompetitionContext";
 import { useAuth } from "../context/AuthContext";
 
 // The API only sends `paid` to staff
-function PaidBadge({ paid }) {
+function PaidBadge({ row, onToggle }) {
   const { t } = useTranslation();
-  if (paid == null) return null;
+  const [saving, setSaving] = useState(false);
+  if (row.paid == null) return null;
+
+  const handleClick = async () => {
+    if (row.paid && !window.confirm(t("leaderboard.confirmNotPaid", { username: row.user }))) return;
+    setSaving(true);
+    await onToggle(row);
+    setSaving(false);
+  };
+
   return (
-    <span
-      className={`ml-2 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${
-        paid ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={saving}
+      aria-pressed={row.paid}
+      title={t(row.paid ? "leaderboard.markNotPaid" : "leaderboard.markPaid")}
+      className={`ml-2 px-3 py-1 md:px-2 md:py-0.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+        row.paid
+          ? "bg-green-100 text-green-800 hover:bg-green-200"
+          : "bg-red-100 text-red-800 hover:bg-red-200"
       }`}
     >
-      {t(paid ? "leaderboard.paid" : "leaderboard.notPaid")}
-    </span>
+      {t(row.paid ? "leaderboard.paid" : "leaderboard.notPaid")}
+    </button>
   );
 }
 
@@ -57,6 +73,18 @@ export default function Scores() {
     setScores([]);
     loadScores();
   }, [selectedCompetition]);
+
+  const togglePaid = async ({ participant, paid }) => {
+    try {
+      const res = await api.patch(`participants/${participant}/`, { paid: !paid });
+      setScores((prev) =>
+        prev.map((s) => (s.participant === participant ? { ...s, paid: res.data.paid } : s))
+      );
+    } catch (err) {
+      console.error(err);
+      window.alert(t("leaderboard.paidError"));
+    }
+  };
 
   const myIndex = scores.findIndex((s) => s.user === currentUser);
 
@@ -106,7 +134,7 @@ export default function Scores() {
                 }`}
               >
                 <td className="p-2 border-r font-bold">{i + 1}</td>
-                <td className="p-2 border-r font-medium">{row.user}<PaidBadge paid={row.paid} /></td>
+                <td className="p-2 border-r font-medium">{row.user}<PaidBadge row={row} onToggle={togglePaid} /></td>
                 <td className="p-2 border-r text-center font-bold text-blue-700">{row.points}</td>
                 <td className="p-2 border-r text-center">{row.match_points}</td>
                 <td className="p-2 border-r text-center text-purple-600 font-semibold">{row.bonus_points}</td>
@@ -135,7 +163,7 @@ export default function Scores() {
           >
             {/* Player & Total */}
             <div className="flex justify-between items-center mb-3">
-              <span className="font-bold text-sm">{i + 1}. {row.user}<PaidBadge paid={row.paid} /></span>
+              <span className="font-bold text-sm">{i + 1}. {row.user}<PaidBadge row={row} onToggle={togglePaid} /></span>
               <span className="font-bold text-blue-700 text-sm">{row.points} {t("leaderboard.pointsAbbr")}</span>
             </div>
 
