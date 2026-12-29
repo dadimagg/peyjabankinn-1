@@ -70,7 +70,7 @@ function App() {
 
         {/* Admin bonus questions */}
         <Route
-          path="/admin/bonus"
+          path="/adminbonus"
           element={
             <ProtectedRoute staffOnly={true}>
               <AdminBonus />

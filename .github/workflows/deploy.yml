@@ -21,11 +21,11 @@ jobs:
     steps:
       # 1️⃣ Checkout repo
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # 2️⃣ Configure AWS credentials
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -43,7 +43,7 @@ jobs:
       # 4️⃣ Build & push backend
       - name: Build and push backend
         run: |
-          docker build -t $API_REPO ./backend
+          docker build -t $API_REPO -f backend/Dockerfile.prod ./backend
           docker tag $API_REPO:latest $AWS_ECR_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$API_REPO:latest
           docker push $AWS_ECR_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$API_REPO:latest
 
@@ -56,7 +56,7 @@ jobs:
 
       # 6️⃣ Deploy to Lightsail
       - name: Deploy on Lightsail
-        uses: appleboy/ssh-action@v0.1.7
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.LIGHTSAIL_HOST }}
           username: ubuntu
@@ -80,6 +80,6 @@ jobs:
             docker-compose -f $COMPOSE_FILE up -d
 
             # Run Django migrations & collectstatic
-            docker-compose exec -T api python manage.py migrate --noinput
-            docker-compose exec -T api python manage.py collectstatic --noinput
+            docker-compose -f $COMPOSE_FILE exec -T api python manage.py migrate --noinput
+            docker-compose -f $COMPOSE_FILE exec -T api python manage.py collectstatic --noinput
 

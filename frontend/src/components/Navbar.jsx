@@ -55,7 +55,7 @@ export default function Navbar() {
           {token && user?.is_staff && (
             <>
               <Link to="/adminscores" className="hover:underline">{t("admin_scores")}</Link>
-              <Link to="/admin/bonus" className="hover:underline">{t("admin_bonus")}</Link>
+              <Link to="/adminbonus" className="hover:underline">{t("admin_bonus")}</Link>
             </>
           )}
         </div>
@@ -122,7 +122,7 @@ export default function Navbar() {
           {token && user?.is_staff && (
             <>
               <Link to="/adminscores" onClick={() => setMobileMenuOpen(false)} className="block">{t("admin_scores")}</Link>
-              <Link to="/admin/bonus" onClick={() => setMobileMenuOpen(false)} className="block">{t("admin_bonus")}</Link>
+              <Link to="/adminbonus" onClick={() => setMobileMenuOpen(false)} className="block">{t("admin_bonus")}</Link>
             </>
           )}
           <LanguageSwitcher />

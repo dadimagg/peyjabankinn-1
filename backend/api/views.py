@@ -121,7 +121,7 @@ class BonusQuestionViewSet(viewsets.ModelViewSet):
 
 
 class CompetitionViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Competition.objects.all()
+    queryset = Competition.objects.order_by("-start_date")  # newest first, the frontend defaults to it
     serializer_class = CompetitionSerializer
 
 

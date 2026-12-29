@@ -29,9 +29,16 @@ export const CompetitionProvider = ({ children }) => {
     api.get("competitions/")
       .then(res => {
         setCompetitions(res.data);
-        if (!selectedCompetition && res.data.length > 0) {
-          setSelectedCompetition(res.data[0].id);
+        if (!res.data.length) return;
+
+        // Newest first. Switch to a new competition once, then respect the user's choice.
+        const newest = res.data[0].id;
+        const seen = Number(localStorage.getItem("newestCompetition"));
+        const exists = res.data.some((c) => c.id === selectedCompetition);
+        if (!exists || newest !== seen) {
+          setSelectedCompetition(newest);
         }
+        localStorage.setItem("newestCompetition", newest);
       })
       .catch(err => console.error(err));
   }, [token, loading]);
