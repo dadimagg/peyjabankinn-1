@@ -32,7 +32,7 @@ const Login = () => {
       });
       login(res.data.access, res.data.refresh);
     } catch (err) {
-      setError(t("auth.login.error"));
+      setError(t(err.response?.status === 429 ? "auth.login.tooMany" : "auth.login.error"));
     } finally {
       setSubmitting(false);
     }

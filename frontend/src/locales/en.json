@@ -20,6 +20,7 @@
       "submit": "Login",
       "loggingIn": "Logging in...",
       "error": "Invalid username or password.",
+      "tooMany": "Too many attempts. Try again in a minute.",
       "noAccount": "Don't have an account?",
       "register": "Register",
       "forgotPassword": "Forgot password?"

@@ -113,7 +113,12 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_FILTER_BACKENDS': (
         'django_filters.rest_framework.DjangoFilterBackend',
-    )
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '10/min',
+    },
+    # nginx is the only proxy, so the client address is the last one in X-Forwarded-For
+    'NUM_PROXIES': 1,
 }
 
 SIMPLE_JWT = {
