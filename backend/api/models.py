@@ -110,7 +110,7 @@ class Game(models.Model):
     match_date = models.DateTimeField()
     score_home = models.PositiveIntegerField(blank=True, null=True)
     score_away = models.PositiveIntegerField(blank=True, null=True)
-    group = models.CharField(max_length=2)
+    group = models.CharField(max_length=5)
     venue = models.CharField(max_length=200, blank=True, null=True)
     competition = models.ForeignKey(Competition, on_delete=models.SET_NULL, null=True, blank=True, db_index=True)
 

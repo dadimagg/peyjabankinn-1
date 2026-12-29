@@ -1,0 +1,104 @@
+{
+  "short_name": "HM 2027",
+  "name": "HM 2027",
+  "timezone": "Europe/Berlin",
+  "start_date": "2027-01-13 17:30",
+  "teams": {
+    "Algeria": "DZ",
+    "Angola": "AO",
+    "Argentina": "AR",
+    "Bahrain": "BH",
+    "Brazil": "BR",
+    "Cape Verde": "CV",
+    "Chile": "CL",
+    "Croatia": "HR",
+    "Denmark": "DK",
+    "Egypt": "EG",
+    "Faroe Islands": "FO",
+    "France": "FR",
+    "Germany": "DE",
+    "Greece": "GR",
+    "Iceland": "IS",
+    "Italy": "IT",
+    "Japan": "JP",
+    "Kuwait": "KW",
+    "North Macedonia": "MK",
+    "Norway": "NO",
+    "Poland": "PL",
+    "Portugal": "PT",
+    "Qatar": "QA",
+    "Saudi Arabia": "SA",
+    "Serbia": "RS",
+    "Slovenia": "SI",
+    "Spain": "ES",
+    "Sweden": "SE",
+    "Tunisia": "TN",
+    "Türkiye": "TR",
+    "USA": "US",
+    "Uruguay": "UY"
+  },
+  "choice_lists": {
+    "players": [
+      "Arnar Freyr Arnarsson",
+      "Ágúst Elí Björgvinsson",
+      "Bjarki Már Elísson",
+      "Einar Þorsteinn Ólafsson",
+      "Elliði Snær Viðarsson",
+      "Elvar Örn Jónsson",
+      "Gísli Þorgeir Kristjánsson",
+      "Haukur Þrastarson",
+      "Janus Daði Smárason",
+      "Orri Freyr Þorkelsson",
+      "Óðinn Þór Ríkharðsson",
+      "Ómar Ingi Magnússon",
+      "Reynir Þór Stefánsson",
+      "Sigvaldi Björn Guðjónsson",
+      "Teitur Örn Einarsson",
+      "Viktor Gísli Hallgrímsson",
+      "Ýmir Örn Gíslason",
+      "Þorsteinn Leó Gunnarsson"
+    ],
+    "numbers": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10+"
+    ]
+  },
+  "bonus_questions": [
+    {
+      "question": "1. sæti",
+      "choices": "teams"
+    },
+    {
+      "question": "2. sæti",
+      "choices": "teams"
+    },
+    {
+      "question": "3. sæti",
+      "choices": "teams"
+    },
+    {
+      "question": "Markahæstur",
+      "choices": "players"
+    },
+    {
+      "question": "Flestar 2 mínútur",
+      "choices": "players"
+    },
+    {
+      "question": "Hversu mörg víti verja markmennirnir?",
+      "choices": "numbers"
+    },
+    {
+      "question": "Hversu mörg rauð spjöld fáum við?",
+      "choices": "numbers"
+    }
+  ]
+}
