@@ -65,6 +65,9 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
             placeholder={t("auth.login.username")}
             value={username}
             onChange={(e) => setUsername(e.target.value)}

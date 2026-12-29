@@ -15,11 +15,11 @@
   "auth": {
     "login": {
       "title": "Innskráning",
-      "username": "Notendanafn",
+      "username": "Notendanafn eða netfang",
       "password": "Lykilorð",
       "submit": "Innskrá",
       "loggingIn": "Skrái inn...",
-      "error": "Rangt notendanafn eða lykilorð.",
+      "error": "Rangt notendanafn, netfang eða lykilorð.",
       "tooMany": "Of margar tilraunir. Reyndu aftur eftir mínútu.",
       "noAccount": "Ertu ekki með aðgang?",
       "register": "Nýskráning",

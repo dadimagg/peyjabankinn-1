@@ -15,11 +15,11 @@
   "auth": {
     "login": {
       "title": "Login",
-      "username": "Username",
+      "username": "Username or email",
       "password": "Password",
       "submit": "Login",
       "loggingIn": "Logging in...",
-      "error": "Invalid username or password.",
+      "error": "Invalid username, email or password.",
       "tooMany": "Too many attempts. Try again in a minute.",
       "noAccount": "Don't have an account?",
       "register": "Register",
