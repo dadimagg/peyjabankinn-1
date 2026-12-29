@@ -115,7 +115,7 @@ export default function Register() {
             />
             {errors.password && (
               <p className="text-xs text-red-600 mt-1">
-                {errors.password[0]}
+                {t("auth.passwordRules")}
               </p>
             )}
           </div>

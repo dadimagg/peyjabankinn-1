@@ -34,6 +34,7 @@
       "submitting": "Skrái notanda...",
       "error": "Nýskráning mistókst. Reyndu aftur."
     },
+    "passwordRules": "Lykilorðið er of einfalt. Það þarf að vera minnst 6 stafir, ekki eingöngu tölustafir og ekki of algengt.",
     "resetPassword": {
       "title": "Endurstilla lykilorð",
       "email": "Netfang",

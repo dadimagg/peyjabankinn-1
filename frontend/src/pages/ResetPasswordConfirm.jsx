@@ -36,9 +36,13 @@ export default function ResetPasswordConfirm() {
       setSuccess(true);
       setTimeout(() => navigate("/login"), 3000);
     } catch (err) {
-      setError(
-        err.response?.data?.detail || t("auth.resetPasswordConfirm.error")
-      );
+      if (err.response?.data?.password) {
+        setError(t("auth.passwordRules"));
+      } else if (err.response?.status === 404) {
+        setError(t("auth.resetPasswordConfirm.invalidLink")); // token used or expired
+      } else {
+        setError(t("auth.resetPasswordConfirm.error"));
+      }
     } finally {
       setLoading(false);
     }

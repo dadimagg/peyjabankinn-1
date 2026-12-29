@@ -90,20 +90,27 @@ class AuthTests(ApiTestCase):
         self.assertIn(token, mail.outbox[0].body)
 
         res = self.client.post(
-            "/api/auth/password-reset/confirm/", {"token": token, "password": "another-pass-99"}
+            "/api/auth/password-reset/confirm/", {"token": token, "password": "anna77"}
         )
         self.assertEqual(res.status_code, 200)
         self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("another-pass-99"))
+        self.assertTrue(self.user.check_password("anna77"))
 
     def test_weak_passwords_are_rejected(self):
-        for password in ("1", "password", "12345678901"):
+        for password in ("1", "abc12", "password", "12345678901"):
             res = self.client.post("/api/auth/register/", {
                 "username": "weak", "email": "weak@example.com", "password": password,
             })
             self.assertEqual(res.status_code, 400, password)
             self.assertIn("password", res.data)
         self.assertFalse(User.objects.filter(username="weak").exists())
+
+    def test_short_and_simple_passwords_are_accepted(self):
+        for username, password in (("jonas", "jonas7"), ("gudrun", "peyji1")):
+            res = self.client.post("/api/auth/register/", {
+                "username": username, "email": f"{username}@example.com", "password": password,
+            })
+            self.assertEqual(res.status_code, 201, res.data)
 
     def test_login_attempts_are_limited_per_user_and_address(self):
         def login(username, password, ip="10.0.0.1"):
