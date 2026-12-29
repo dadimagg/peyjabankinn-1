@@ -78,7 +78,6 @@
   "live": {
     "now": "Í gangi núna",
     "started": "Hafinn",
-    "noGuess": "Þú tippaðir ekki á leikinn",
     "yourGuess": "Þitt tipp",
     "first_half": "Fyrri hálfleikur",
     "half_time": "Hálfleikur",
@@ -93,7 +92,6 @@
     "guessesOf": "Giskin hjá {{username}}",
     "guess": "Gisk",
     "score": "Úrslit",
-    "noGuess": "Tippaði ekki",
     "none": "Enginn leikur er byrjaður. Giskin sjást hér þegar leikirnir hefjast.",
     "error": "Ekki tókst að sækja giskin."
   },

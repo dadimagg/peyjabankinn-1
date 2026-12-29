@@ -77,7 +77,6 @@
   "live": {
     "now": "Live now",
     "started": "Started",
-    "noGuess": "You did not tip on this match",
     "yourGuess": "Your tip",
     "first_half": "First half",
     "half_time": "Half time",
@@ -92,7 +91,6 @@
     "guessesOf": "{{username}}'s guesses",
     "guess": "Guess",
     "score": "Result",
-    "noGuess": "No guess",
     "none": "No match has started yet. Guesses show here once the matches start.",
     "error": "Could not load the guesses."
   },
