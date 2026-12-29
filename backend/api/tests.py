@@ -286,6 +286,24 @@ class LeaderboardTests(ApiTestCase):
         res = self.client.get("/api/scores/", {"competition": self.past.id})
         self.assertEqual([(r["user"], r["points"]) for r in res.data], [("anna", 6), ("bjorn", 0)])
 
+    def test_payment_status_is_only_sent_to_staff(self):
+        game = self.game(self.past, days=-1)
+        for user in (self.user, self.other, self.staff):
+            UserGuess.objects.create(user=user, match=game, guess_home=1, guess_away=0)
+        Participant.objects.create(user=self.user, competition=self.past, paid=True)
+        Participant.objects.create(user=self.other, competition=self.past)
+        Participant.objects.create(user=self.other, competition=self.future, paid=True)
+
+        for user in (None, self.user):
+            self.client.force_authenticate(user)
+            res = self.client.get("/api/scores/", {"competition": self.past.id})
+            self.assertEqual(len(res.data), 3)
+            self.assertFalse(any("paid" in row for row in res.data))
+
+        self.client.force_authenticate(self.staff)
+        res = self.client.get("/api/scores/", {"competition": self.past.id})
+        self.assertEqual({r["user"]: r["paid"] for r in res.data}, {"anna": True, "bjorn": False, "admin": None})
+
 
 class CompetitionTests(ApiTestCase):
     def test_newest_competition_is_listed_first(self):
