@@ -73,7 +73,9 @@
     "points": "Stig",
     "stats": "Tölfræði",
     "yourPosition": "Þín staða",
-    "pointsAbbr": "stig"
+    "pointsAbbr": "stig",
+    "paid": "Greitt",
+    "notPaid": "Ógreitt"
   },
   "frontpage": {
     "welcome": "Velkomin!",

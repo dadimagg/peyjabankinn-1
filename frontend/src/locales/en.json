@@ -73,8 +73,9 @@
     "points": "Points",
     "stats": "Statistics",
     "yourPosition": "Your Position",
-    "pointsAbbr": "pts"
-
+    "pointsAbbr": "pts",
+    "paid": "Paid",
+    "notPaid": "Not paid"
   },
   "frontpage": {
     "welcome": "Welcome!",

@@ -4,6 +4,21 @@ import api from "../api/client";
 import { useCompetition } from "../context/CompetitionContext";
 import { useAuth } from "../context/AuthContext";
 
+// The API only sends `paid` to staff
+function PaidBadge({ paid }) {
+  const { t } = useTranslation();
+  if (paid == null) return null;
+  return (
+    <span
+      className={`ml-2 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${
+        paid ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+      }`}
+    >
+      {t(paid ? "leaderboard.paid" : "leaderboard.notPaid")}
+    </span>
+  );
+}
+
 export default function Scores() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -91,7 +106,7 @@ export default function Scores() {
                 }`}
               >
                 <td className="p-2 border-r font-bold">{i + 1}</td>
-                <td className="p-2 border-r font-medium">{row.user}</td>
+                <td className="p-2 border-r font-medium">{row.user}<PaidBadge paid={row.paid} /></td>
                 <td className="p-2 border-r text-center font-bold text-blue-700">{row.points}</td>
                 <td className="p-2 border-r text-center">{row.match_points}</td>
                 <td className="p-2 border-r text-center text-purple-600 font-semibold">{row.bonus_points}</td>
@@ -120,7 +135,7 @@ export default function Scores() {
           >
             {/* Player & Total */}
             <div className="flex justify-between items-center mb-3">
-              <span className="font-bold text-sm">{i + 1}. {row.user}</span>
+              <span className="font-bold text-sm">{i + 1}. {row.user}<PaidBadge paid={row.paid} /></span>
               <span className="font-bold text-blue-700 text-sm">{row.points} {t("leaderboard.pointsAbbr")}</span>
             </div>
 

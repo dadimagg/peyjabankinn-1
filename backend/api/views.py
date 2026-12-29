@@ -307,5 +307,13 @@ def leaderboard(request):
         key=lambda x: (-x["points"], -x["exact"], x["user"].lower())
     )
 
+    # Payment status is only for staff
+    if competition_id and request.user.is_staff:
+        paid = dict(
+            Participant.objects.filter(competition_id=competition_id).values_list("user__username", "paid")
+        )
+        for row in leaderboard_data:
+            row["paid"] = paid.get(row["user"])  # None if not registered, as in older competitions
+
     return Response(leaderboard_data)
 
