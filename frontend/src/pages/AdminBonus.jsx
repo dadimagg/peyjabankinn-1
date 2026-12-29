@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import api from "../api/client";
+import { useCompetition } from "../context/CompetitionContext";
 
 const AdminBonus = () => {
+  const { selectedCompetition } = useCompetition();
   const [questions, setQuestions] = useState([]);
 
   const [newQuestion, setNewQuestion] = useState("");
@@ -9,17 +11,22 @@ const AdminBonus = () => {
   const [selectedQuestion, setSelectedQuestion] = useState("");
 
   const load = async () => {
-    const res = await api.get("bonus-questions/");
+    if (!selectedCompetition) return;
+    const res = await api.get(`bonus-questions/?competition=${selectedCompetition}`);
     setQuestions(res.data);
   };
 
   useEffect(() => {
+    setSelectedQuestion("");
     load();
-  }, []);
+  }, [selectedCompetition]);
 
   const createQuestion = async () => {
     if (!newQuestion.trim()) return;
-    await api.post("bonus-questions/", { question: newQuestion });
+    await api.post("bonus-questions/", {
+      question: newQuestion,
+      competition: selectedCompetition,
+    });
     setNewQuestion("");
     load();
   };

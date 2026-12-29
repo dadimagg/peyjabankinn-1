@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
+import { useCompetition } from '../context/CompetitionContext';
 
 export default function AdminScores() {
   const [matches, setMatches] = useState([]);
@@ -8,6 +9,7 @@ export default function AdminScores() {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const navigate = useNavigate();
+  const { selectedCompetition } = useCompetition();
 
   // Check if user is staff or superuser
   useEffect(() => {
@@ -31,11 +33,11 @@ export default function AdminScores() {
 
   // Fetch matches once authorized
   useEffect(() => {
-    if (!authorized) return;
+    if (!authorized || !selectedCompetition) return;
 
     const fetchMatches = async () => {
       try {
-        const res = await api.get('matches/');
+        const res = await api.get(`matches/?competition=${selectedCompetition}`);
         setMatches(res.data);
       } catch (err) {
         console.error(err.response?.data || err.message);
@@ -43,7 +45,7 @@ export default function AdminScores() {
     };
 
     fetchMatches();
-  }, [authorized]);
+  }, [authorized, selectedCompetition]);
 
   const handleChange = (matchId, field, value) => {
     setMatches(prev =>
