@@ -75,6 +75,16 @@
   "logout": "Útskrá",
   "login": "Innskráning",
   "register": "Nýskráning",
+  "live": {
+    "first_half": "Fyrri hálfleikur",
+    "half_time": "Hálfleikur",
+    "second_half": "Seinni hálfleikur",
+    "extra_time": "Framlenging",
+    "penalties": "Vítakeppni",
+    "interrupted": "Stopp",
+    "after_extra_time": "Eftir framlengingu",
+    "after_penalties": "Eftir vítakeppni"
+  },
   "player": {
     "guessesOf": "Giskin hjá {{username}}",
     "guess": "Gisk",

@@ -74,6 +74,16 @@
   "logout": "Logout",
   "login": "Login",
   "register": "Register",
+  "live": {
+    "first_half": "First half",
+    "half_time": "Half time",
+    "second_half": "Second half",
+    "extra_time": "Extra time",
+    "penalties": "Penalties",
+    "interrupted": "Interrupted",
+    "after_extra_time": "After extra time",
+    "after_penalties": "After penalties"
+  },
   "player": {
     "guessesOf": "{{username}}'s guesses",
     "guess": "Guess",

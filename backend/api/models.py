@@ -8,6 +8,9 @@ class Competition(models.Model):
     short_name = models.CharField(max_length=20)
     name = models.CharField(max_length=200)
     start_date = models.DateTimeField()
+    livescore_league = models.PositiveIntegerField(
+        blank=True, null=True, help_text="Highlightly league id. Scores are not fetched without it."
+    )
 
     def __str__(self):
         return self.name
@@ -122,6 +125,10 @@ class Game(models.Model):
     match_date = models.DateTimeField()
     score_home = models.PositiveIntegerField(blank=True, null=True)
     score_away = models.PositiveIntegerField(blank=True, null=True)
+    # While the match is played. Points are only given for score_home and score_away.
+    live_home = models.PositiveIntegerField(blank=True, null=True, editable=False)
+    live_away = models.PositiveIntegerField(blank=True, null=True, editable=False)
+    live_status = models.CharField(max_length=20, blank=True, default="", editable=False)
     group = models.CharField(max_length=5)
     venue = models.CharField(max_length=200, blank=True, null=True)
     competition = models.ForeignKey(Competition, on_delete=models.SET_NULL, null=True, blank=True, db_index=True)

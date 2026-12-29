@@ -5,6 +5,7 @@ import { useCompetition } from "../context/CompetitionContext";
 import { useTranslation } from "react-i18next";
 import { parseISO, format, compareAsc } from "date-fns";
 import { is, enGB } from "date-fns/locale";
+import LiveScore from "../components/LiveScore";
 import MatchCard from "../components/MatchCard";
 import DiceIcon from "../components/DiceIcon";
 import FootprintsIcon from "../components/FootprintsIcon";
@@ -311,6 +312,7 @@ export default function Matches() {
                           {t(`matches.${saved[match.id]}`)}
                         </span>
                       )}
+                      <LiveScore match={match} />
                       {isMatchFinished(match) && (
                         <span className="tabular-nums">
                           {t("matches.result")}{" "}

@@ -5,6 +5,7 @@ import { compareDesc, format, parseISO } from "date-fns";
 import { is, enGB } from "date-fns/locale";
 import api from "../api/client";
 import Flag from "../components/Flag";
+import LiveScore from "../components/LiveScore";
 import { useCompetition } from "../context/CompetitionContext";
 import { matchPoints, pointsBadgeClass, pointsCardClass } from "../utils/points";
 import { getStages, groupLabel } from "../utils/stages";
@@ -109,6 +110,7 @@ export default function PlayerGuesses() {
                       <span className="font-semibold text-gray-900">{format(parseISO(match.match_date), "HH:mm")}</span>
                       {match.group && ` · ${groupLabel(t, match, data.stages[match.id])}`}
                     </span>
+                    <LiveScore match={match} />
                     {points !== null && (
                       <span className={`rounded-full px-2.5 py-0.5 font-semibold ${pointsBadgeClass(points)}`}>
                         {t("matches.points", { points })}
