@@ -211,18 +211,35 @@
       "wrong": "Wrong result, even if one number is correct",
       "bonus": "For each correct bonus question"
     },
-    "cards": {
-      "matches": {
-        "title": "Matches",
-        "description": "View matches and submit your predictions."
+    "leagues": {
+      "intro": "Compete with friends, family or colleagues in a league of your own. You only guess once and your points count in all your leagues.",
+      "create": {
+        "title": "Create a league",
+        "text": "All it needs is a name, for example Work."
       },
-      "leaderboard": {
-        "title": "Leaderboard",
-        "description": "See how you rank against other players."
+      "invite": {
+        "title": "Invite others",
+        "text": "Send a link or a code to those who should take part."
       },
-      "bonus": {
-        "title": "Bonus Questions",
-        "description": "Answer special questions for extra points."
+      "follow": {
+        "title": "Follow the standings",
+        "text": "The league has its own leaderboard that only members can see."
+      },
+      "open": "Create or join a league"
+    },
+    "goodToKnow": {
+      "title": "Good to know",
+      "others": {
+        "title": "What did the others guess?",
+        "text": "Choose a name on the leaderboard. Guesses are shown once the match has started."
+      },
+      "tie": {
+        "title": "If the points are equal",
+        "text": "The player with both numbers correct more often is ranked higher."
+      },
+      "later": {
+        "title": "More matches will be added",
+        "text": "Main round and final matches appear once the teams are known. Remember to guess those too."
       }
     },
     "howTo": {

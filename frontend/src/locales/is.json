@@ -212,18 +212,35 @@
       "wrong": "Röng úrslit, líka þótt önnur talan sé rétt",
       "bonus": "Fyrir hverja rétta bónusspurningu"
     },
-    "cards": {
-      "matches": {
-        "title": "Leikir",
-        "description": "Skoðaðu leiki og skilaðu inn spám."
+    "leagues": {
+      "intro": "Kepptu við vini, fjölskyldu eða vinnufélaga í ykkar eigin deild. Þú tippar bara einu sinni og stigin þín gilda í öllum deildum sem þú ert í.",
+      "create": {
+        "title": "Stofnaðu deild",
+        "text": "Þú gefur henni bara nafn, til dæmis Vinnan."
       },
-      "leaderboard": {
-        "title": "Stigatafla",
-        "description": "Sjáðu hvernig þú stendur miðað við aðra leikmenn."
+      "invite": {
+        "title": "Bjóddu í hana",
+        "text": "Sendu hlekk eða kóða á þau sem eiga að vera með."
       },
-      "bonus": {
-        "title": "Bónusspurningar",
-        "description": "Svaraðu sérstökum spurningum fyrir bónusstig."
+      "follow": {
+        "title": "Fylgstu með stöðunni",
+        "text": "Deildin er með sína eigin stigatöflu sem aðeins meðlimir sjá."
+      },
+      "open": "Stofna eða ganga í deild"
+    },
+    "goodToKnow": {
+      "title": "Gott að vita",
+      "others": {
+        "title": "Hvað tippuðu hin?",
+        "text": "Veldu nafn í stigatöflunni. Tippin sjást þegar leikurinn er byrjaður."
+      },
+      "tie": {
+        "title": "Ef stigin eru jöfn",
+        "text": "Þá er sá ofar sem hefur oftar verið með báðar tölur réttar."
+      },
+      "later": {
+        "title": "Fleiri leikir bætast við",
+        "text": "Leikir í milliriðlum og úrslitum koma inn þegar liðin eru ljós. Mundu að tippa líka á þá."
       }
     },
     "howTo": {
