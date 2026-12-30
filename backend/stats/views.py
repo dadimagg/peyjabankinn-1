@@ -1,13 +1,16 @@
 from django.db.models import Count, Max, Q, Sum
 from django.http import Http404
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from api.models import Team
 from stats.models import PlayerStat
+from stats.report import ReportError, save_report
 
 TOTALS = ("goals", "shots", "saves", "shots_faced", "penalty_saves", "suspensions")
+MAX_REPORT_SIZE = 5 * 1024 * 1024
 
 
 @api_view(["GET"])
@@ -44,3 +47,18 @@ def team_players(request, code):
         "matches": stats.values("game").distinct().count(),
         "players": rows,
     })
+
+
+@api_view(["POST"])
+@permission_classes([IsAdminUser])
+@parser_classes([MultiPartParser])
+def upload_report(request):
+    """Staff send IHF's report of a match. The match is found from the teams and the date in it."""
+    file = request.FILES.get("file")
+    if file is None or file.size > MAX_REPORT_SIZE:
+        return Response({"error": "not_a_report"}, status=400)
+    try:
+        game = save_report(file)
+    except ReportError as e:
+        return Response({"error": e.code}, status=400)
+    return Response({"home": game.team_home.name, "away": game.team_away.name})

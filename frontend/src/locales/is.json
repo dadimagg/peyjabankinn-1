@@ -319,6 +319,18 @@
     "clear": "Eyða úrslitum",
     "needBoth": "Sláðu inn báðar tölur"
   },
+  "report": {
+    "title": "Tölfræði leikmanna",
+    "help": "Veldu leikskýrslu IHF á PDF-formi („Match Team Statistics“). Leikurinn finnst sjálfkrafa og skýrslan kemur í stað eldri talna.",
+    "choose": "Velja leikskýrslur",
+    "reading": "Les skýrslur…",
+    "saved": "{{home}} – {{away}}: vistað",
+    "not_a_report": "Þetta er ekki leikskýrsla frá IHF",
+    "unknown_format": "Skýrslan er með öðru sniði en búist var við",
+    "totals_differ": "Tölurnar stemma ekki við samtölur skýrslunnar, ekkert var vistað",
+    "match_not_found": "Leikurinn fannst ekki í Peyjabankanum",
+    "failed": "Ekki tókst að senda skýrsluna"
+  },
   "adminBonus": {
     "title": "Rétt svör",
     "help": "Opnaðu spurningu og veldu rétta svarið. Stigin uppfærast þá sjálfkrafa.",

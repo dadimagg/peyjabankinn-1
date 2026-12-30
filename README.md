@@ -39,6 +39,12 @@ docker compose exec livescore python manage.py update_scores --league 130987
 `--league` tengir alltaf nýjasta mótið. Númer annarra móta finnast með `--find`, til dæmis `--find "World Championship"`.
 Skipanirnar þarf að keyra í `livescore`, því `api` fær ekki lykilinn.
 
+## Tölfræði leikmanna
+
+Síða hvers liðs (`/teams/IS`) sýnir mörk, brottvísanir og varin skot leikmanna. Tölurnar koma úr leikskýrslum IHF, „Match Team Statistics“, sem eru PDF-skjöl á síðu hvers leiks á [ihf.info](https://www.ihf.info/).
+
+Admin sækir skýrsluna og hleður henni upp neðst á síðunni „Skrá úrslit“. Leikurinn finnst út frá liðunum og dagsetningunni. Ekkert er vistað ef tölurnar stemma ekki við samtölur skýrslunnar. Einstakar tölur má laga í `/admin/` undir „Player stats“.
+
 ## Todo: livescore á servernum fyrir HM 2027 (hefst 13. janúar)
 
 - [ ] Setja `HIGHLIGHTLY_API_KEY` í `.env` á servernum

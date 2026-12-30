@@ -318,6 +318,18 @@
     "clear": "Remove result",
     "needBoth": "Enter both numbers"
   },
+  "report": {
+    "title": "Player statistics",
+    "help": "Choose IHF's match report as a PDF (“Match Team Statistics”). The match is found automatically and the report replaces older numbers.",
+    "choose": "Choose match reports",
+    "reading": "Reading reports…",
+    "saved": "{{home}} – {{away}}: saved",
+    "not_a_report": "This is not a match report from IHF",
+    "unknown_format": "The report is not in the expected format",
+    "totals_differ": "The numbers do not match the report's totals, nothing was saved",
+    "match_not_found": "The match was not found in Peyjabankinn",
+    "failed": "Could not send the report"
+  },
   "adminBonus": {
     "title": "Correct answers",
     "help": "Open a question and choose the correct answer. The points then update automatically.",
