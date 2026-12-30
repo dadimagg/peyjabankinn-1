@@ -1,4 +1,5 @@
 Django==6.1.4
+pdfplumber==0.11.11
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 django-rest-passwordreset==1.6.0
@@ -7,4 +8,3 @@ django-filter==26.2
 django-import-export==4.4.8
 psycopg2-binary==2.9.13
 gunicorn==27.0.1
-pdfplumber==0.11.11
