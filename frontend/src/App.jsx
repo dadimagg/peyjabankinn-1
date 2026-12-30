@@ -10,6 +10,7 @@ import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Matches from "./pages/Matches.jsx";
 import Standings from "./pages/Standings.jsx";
+import Team from "./pages/Team.jsx";
 import Tip from "./pages/Tip.jsx";
 import PlayerGuesses from "./pages/PlayerGuesses.jsx";
 import Scores from "./pages/Scores.jsx";
@@ -47,6 +48,16 @@ function App() {
           element={
             <ProtectedRoute>
               <Standings />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* One team: its players and matches */}
+        <Route
+          path="/teams/:code"
+          element={
+            <ProtectedRoute>
+              <Team />
             </ProtectedRoute>
           }
         />

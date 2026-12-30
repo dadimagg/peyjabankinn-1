@@ -5,6 +5,7 @@ import { is, enGB } from "date-fns/locale";
 import api from "../api/client";
 import Flag from "../components/Flag";
 import LiveScore from "../components/LiveScore";
+import TeamLink from "../components/TeamLink";
 import { useCompetition } from "../context/CompetitionContext";
 import { byKickoff } from "../utils/live";
 import { getStandings } from "../utils/standings";
@@ -63,7 +64,7 @@ function GroupTable({ title, rows, advance }) {
               <th scope="row" className="py-2 text-left font-semibold text-gray-900">
                 <span className="flex items-center gap-2">
                   <Flag team={row.team} size="sm" />
-                  <span className="min-w-0 break-words leading-tight">{row.team.name}</span>
+                  <TeamLink team={row.team} className="min-w-0 break-words py-1 leading-tight" />
                   {row.live && (
                     <span
                       role="img"
@@ -105,7 +106,9 @@ function KnockoutMatch({ match, locale }) {
       {sides.map(({ team, score, won }) => (
         <div key={team.name} className={`flex items-center gap-2 py-1 text-gray-900 ${won ? "font-bold" : ""}`}>
           <Flag team={team} size="sm" />
-          <span className="min-w-0 flex-1 break-words">{team.name}</span>
+          <span className="min-w-0 flex-1 break-words">
+            <TeamLink team={team} />
+          </span>
           {finished && <span className="text-lg tabular-nums">{score}</span>}
         </div>
       ))}
