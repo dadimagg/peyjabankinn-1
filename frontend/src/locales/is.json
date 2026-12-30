@@ -35,7 +35,7 @@
     "total": "Samtals",
     "exact": "Báðar réttar",
     "oneScore": "Önnur rétt",
-    "correctBonus": "Réttur bónus",
+    "correctBonus": "Rétt bónussvör",
     "points": "Stig",
     "stats": "Tölfræði",
     "yourPosition": "Þín staða",
@@ -51,10 +51,10 @@
     "you": "Þú"
   },
   "bonus": {
-    "title": "Aukaspurningar",
+    "title": "Bónusspurningar",
     "answeredOf": "Svarað {{answered}} af {{total}}",
-    "loading": "Hleð aukaspurningar…",
-    "selectCompetition": "Veldu keppni til að svara aukaspurningum.",
+    "loading": "Hleð bónusspurningar…",
+    "selectCompetition": "Veldu keppni til að svara bónusspurningum.",
     "submitError": "Mistókst að skila svari. Reyndu aftur.",
     "forbidden": "Þessi aðgerð er ekki lengur leyfileg.",
     "progress": "Svarað",
@@ -171,7 +171,7 @@
       "resultPlusOne": "Rétt úrslit og önnur talan rétt",
       "result": "Rétt úrslit en hvorug talan rétt",
       "wrong": "Röng úrslit, líka þótt önnur talan sé rétt",
-      "bonus": "Fyrir hverja rétta aukaspurningu"
+      "bonus": "Fyrir hverja rétta bónusspurningu"
     },
     "cards": {
       "matches": {
@@ -184,7 +184,7 @@
       },
       "bonus": {
         "title": "Bónusspurningar",
-        "description": "Svaraðu sérstökum spurningum fyrir auka stig."
+        "description": "Svaraðu sérstökum spurningum fyrir bónusstig."
       }
     },
     "howTo": {
@@ -198,7 +198,7 @@
         "text": "Hægt er að breyta tippinu þangað til leikurinn byrjar. Þá læsist það."
       },
       "bonus": {
-        "title": "Svaraðu aukaspurningunum",
+        "title": "Svaraðu bónusspurningunum",
         "text": "Þær læsast allar þegar mótið hefst."
       },
       "pay": {
@@ -220,18 +220,22 @@
   "tip": {
     "start": "Tippa í skrefum",
     "match": "{{stage}} · leikur {{number}} af {{total}}",
-    "bonus": "Aukaspurning {{number}} af {{total}}",
-    "back": "Til baka",
-    "next": "Áfram",
-    "skip": "Sleppa",
+    "bonus": "Bónusspurning {{number}} af {{total}}",
+    "prevMatch": "Fyrri leikur",
+    "nextMatch": "Næsti leikur",
+    "prevQuestion": "Fyrri spurning",
+    "nextQuestion": "Næsta spurning",
+    "toBonus": "Bónusspurningar",
+    "end": "Ljúka",
+    "clear": "Hreinsa",
     "retry": "Reyna aftur",
     "errorSave": "Ekki tókst að vista.",
     "errorLoad": "Ekki tókst að sækja leikina.",
     "doneTitle": "Allt komið!",
-    "doneText": "Þú ert með tipp á alla opna leiki og svör við öllum aukaspurningum.",
+    "doneText": "Þú ert með tipp á alla opna leiki og svör við öllum bónusspurningum.",
     "missingTitle": "Þú átt eitthvað eftir",
     "missingMatches": "Leikir án tipps: {{total}}",
-    "missingBonus": "Ósvaraðar aukaspurningar: {{total}}",
+    "missingBonus": "Ósvaraðar bónusspurningar: {{total}}",
     "finish": "Klára það sem vantar",
     "review": "Skoða öll tippin",
     "closedTitle": "Ekkert opið",
@@ -239,14 +243,14 @@
     "teamsUnknown": "Opnast þegar liðin eru komin",
     "moreLater": "Fleiri leikir bætast við þegar ljóst er hvaða lið keppa.",
     "lockedMatch": "Leikurinn er byrjaður, svo ekki er lengur hægt að tippa á hann.",
-    "lockedBonus": "Mótið er byrjað, svo aukaspurningarnar eru læstar."
+    "lockedBonus": "Mótið er byrjað, svo bónusspurningarnar eru læstar."
   },
   "stages": {
     "round": "{{round}}. umferð",
     "main": "Milliriðill",
     "mainGroup": "Milliriðill {{group}}",
     "knockout": "Úrslit",
-    "bonus": "Auka"
+    "bonus": "Bónus"
   },
   "adminScores": {
     "title": "Skrá úrslit",
@@ -266,7 +270,7 @@
     "noAnswer": "Rétt svar vantar",
     "noChoices": "Engir svarmöguleikar komnir.",
     "newChoice": "Nýr svarmöguleiki",
-    "newQuestion": "Ný aukaspurning",
+    "newQuestion": "Ný bónusspurning",
     "questionText": "Spurning",
     "add": "Bæta við",
     "confirm": "Merkja „{{answer}}“ sem rétt svar við „{{question}}“?",
