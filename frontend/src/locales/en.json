@@ -25,7 +25,6 @@
     "confirmFillRandom": "Are you sure you want to randomize?"
   },
   "standings": {
-    "menu": "Groups",
     "title": "Tournament standings",
     "groups": "Groups",
     "mainRound": "Main round",

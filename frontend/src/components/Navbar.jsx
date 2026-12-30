@@ -74,9 +74,9 @@ export default function Navbar() {
 
   const links = [
     { to: "/matches", label: t("matches.title") },
-    token && { to: "/standings", label: t("standings.menu") },
     token && { to: "/scores", label: t("leaderboard.title") },
     { to: "/bonus", label: t("bonus.title") },
+    token && { to: "/standings", label: t("standings.title") },
     token && user?.is_staff && { to: "/adminscores", label: t("admin_scores") },
     token && user?.is_staff && { to: "/adminbonus", label: t("admin_bonus") },
   ].filter(Boolean);

@@ -26,7 +26,6 @@
     "test": "test"
   },
   "standings": {
-    "menu": "Riðlar",
     "title": "Staðan í mótinu",
     "groups": "Riðlar",
     "mainRound": "Milliriðlar",
